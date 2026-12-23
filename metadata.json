@@ -1,0 +1,8 @@
+{
+  "name": "CLIPboard",
+  "description": "Imported from GitHub: classic-dave/CLIPboard",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

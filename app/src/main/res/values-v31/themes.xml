@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.CLIPboard" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FCF7E5</item>
+        <item name="android:windowSplashScreenBackground">#FCF7E5</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#FCF7E5</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_branding</item>
+    </style>
+</resources>

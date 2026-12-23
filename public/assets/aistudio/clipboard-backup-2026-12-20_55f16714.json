@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "unit": "lb",
+  "design": "party",
+  "colorMode": "auto",
+  "splitStrategy": "balanced",
+  "plates": [
+    {
+      "id": "bmp-45",
+      "weight": 45,
+      "unit": "lb",
+      "type": "bumper",
+      "quantity": 2,
+      "enabled": true
+    },
+    {
+      "id": "bmp-25",
+      "weight": 25,
+      "unit": "lb",
+      "type": "iron",
+      "quantity": 4,
+      "enabled": true
+    },
+    {
+      "id": "bmp-15",
+      "weight": 15,
+      "unit": "lb",
+      "type": "bumper",
+      "quantity": 2,
+      "enabled": true
+    },
+    {
+      "id": "bmp-10",
+      "weight": 10,
+      "unit": "lb",
+      "type": "iron",
+      "quantity": 8,
+      "enabled": true
+    },
+    {
+      "id": "irn-5",
+      "weight": 5,
+      "unit": "lb",
+      "type": "iron",
+      "quantity": 8,
+      "enabled": true
+    },
+    {
+      "id": "irn-2.5",
+      "weight": 2.5,
+      "unit": "lb",
+      "type": "iron",
+      "quantity": 6,
+      "enabled": true
+    },
+    {
+      "id": "mag-2.5",
+      "weight": 2.5,
+      "unit": "lb",
+      "type": "magnetic",
+      "quantity": 2,
+      "enabled": true
+    },
+    {
+      "id": "mag-1.25",
+      "weight": 1.25,
+      "unit": "lb",
+      "type": "magnetic",
+      "quantity": 4,
+      "enabled": true
+    },
+    {
+      "id": "plate-mxv0vd3b-kdp",
+      "weight": 1.25,
+      "unit": "lb",
+      "type": "clipon",
+      "quantity": 2,
+      "enabled": true
+    },
+    {
+      "id": "plate-mxv0vjdu-fkw0",
+      "weight": 45,
+      "unit": "lb",
+      "type": "iron",
+      "quantity": 2,
+      "enabled": true
+    },
+    {
+      "id": "plate-mxv1os0v-dcvl",
+      "weight": 1.25,
+      "unit": "lb",
+      "type": "iron",
+      "quantity": 2,
+      "enabled": true
+    }
+  ],
+  "bars": [
+    {
+      "id": "bar-33.5",
+      "name": "Straight Bar",
+      "weight": 33.5,
+      "unit": "lb",
+      "collarWeight": 0
+    },
+    {
+      "id": "bar-14",
+      "name": "EZ Curl Bar",
+      "weight": 14,
+      "unit": "lb",
+      "collarWeight": 0
+    }
+  ],
+  "handles": [
+    {
+      "id": "db-mxv1btey-j6o1",
+      "name": "Adaptabells",
+      "weight": 1,
+      "unit": "lb",
+      "collarWeight": 0
+    }
+  ],
+  "stacks": [
+    {
+      "id": "stk-dual-horn",
+      "name": "Cable Stack",
+      "topLayerWeight": 10,
+      "stackPlateWeight": 12.5,
+      "stackPlateCount": 6,
+      "hornCount": 2,
+      "unit": "lb",
+      "allowStackMicro": true
+    }
+  ],
+  "modePrefs": {
+    "barbell": {
+      "increment": 2.5,
+      "incrementUnit": "lb",
+      "lastTarget": 136,
+      "skipBumpers": false,
+      "enabledTypes": {
+        "bumper": true,
+        "iron": true,
+        "magnetic": true,
+        "clipon": true
+      },
+      "excludeAtOrAbove": null,
+      "excludeUnit": "lb",
+      "activePresetId": "bar-33.5"
+    },
+    "dumbbell": {
+      "increment": 2.5,
+      "incrementUnit": "lb",
+      "lastTarget": 31,
+      "skipBumpers": true,
+      "enabledTypes": {
+        "bumper": false,
+        "iron": true,
+        "magnetic": true,
+        "clipon": true
+      },
+      "excludeAtOrAbove": 25,
+      "excludeUnit": "lb",
+      "activePresetId": "db-mxv1btey-j6o1"
+    },
+    "stack": {
+      "increment": 2.5,
+      "incrementUnit": "lb",
+      "lastTarget": 50,
+      "skipBumpers": true,
+      "enabledTypes": {
+        "bumper": false,
+        "iron": true,
+        "magnetic": true,
+        "clipon": true
+      },
+      "excludeAtOrAbove": 25,
+      "excludeUnit": "lb",
+      "activePresetId": "stk-dual-horn"
+    }
+  },
+  "stations": [
+    {
+      "id": "station-1",
+      "label": "Station A",
+      "mode": "barbell",
+      "target": 136,
+      "presetId": "bar-33.5",
+      "skipBumpers": false,
+      "enabledTypes": {
+        "bumper": true,
+        "iron": true,
+        "magnetic": true,
+        "clipon": true
+      },
+      "excludeAtOrAbove": null,
+      "excludeUnit": "lb",
+      "allowStackMicro": true,
+      "includeCollars": false,
+      "preferStackPins": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CLIPboard</string>
+    <string name="app_tagline">Calculate Loads, Inventory Plates</string>
+    <string name="nav_calculator">Calculator</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_equipment">Equipment</string>
+    <string name="settings_title">Settings</string>
+    <string name="load_sheet_title">Load sheet</string>
+    <string name="inventory_title">Plate inventory</string>
+    <string name="equipment_title">Equipment &amp; rules</string>
+    <string name="local_session_title">Local session</string>
+    <string name="host_workout">Host workout</string>
+    <string name="join_nearby">Join nearby</string>
+    <string name="leave_session">Leave session</string>
+    <string name="end_session">End session</string>
+</resources>
