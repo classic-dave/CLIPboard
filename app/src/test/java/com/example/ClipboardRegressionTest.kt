@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import androidx.test.core.app.ApplicationProvider
@@ -1182,6 +1183,32 @@ class ClipboardRegressionTest {
         )
         assertTrue("480-559dp tall wide split screen should still use vertical side rail", shortWideMultiCol.useSideNavigationRail)
         assertTrue("480-559dp tall wide split screen should keep 2-column capability", shortWideMultiCol.isMultiColumnCapable)
+
+        // Two-column mode triggers at 4:3 and stays on for anything wider, regardless of height.
+        assertTrue("Exact 4:3 (960x720) should use 2 columns", foldable4x3.isMultiColumnCapable)
+        assertTrue("Wider tablet (1280x800) should use 2 columns", tabletLandscape.isMultiColumnCapable)
+        assertTrue("Landscape phone (840x412) should use 2 columns", landscapePhone.isMultiColumnCapable)
+        assertTrue("Reduced-height split screen (750x440) should stay in 2 columns", zFoldStackedSplit.isMultiColumnCapable)
+        assertTrue(
+            "Very short split screen (750x300) should stay in 2 columns",
+            zFoldStackedSplit.copy(containerHeightDp = 300.dp).isMultiColumnCapable
+        )
+        assertTrue(
+            "Compact-width 4:3 window (480x360) should use 2 columns",
+            narrowSplit.copy(containerWidthDp = 480.dp, containerHeightDp = 360.dp).isMultiColumnCapable
+        )
+        assertFalse(
+            "Slightly narrower than 4:3 (480x412) should use 1 column",
+            narrowSplit.isMultiColumnCapable
+        )
+        assertFalse(
+            "Square inner screen (720x720) should use 1 column",
+            shortWideMultiCol.copy(containerWidthDp = 720.dp, containerHeightDp = 720.dp).isMultiColumnCapable
+        )
+        assertFalse(
+            "Portrait phone (412x892) should use 1 column",
+            narrowSplit.copy(containerWidthDp = 412.dp, containerHeightDp = 892.dp).isMultiColumnCapable
+        )
     }
 
     @Test
@@ -1403,7 +1430,7 @@ class ClipboardRegressionTest {
                 posture = FoldablePosture.STANDARD,
                 isSeparatingHinge = false,
                 hingeBoundsDp = null,
-                containerWidthDp = if (isTwoCol.value) 680.dp else 412.dp,
+                containerWidthDp = if (isTwoCol.value) 720.dp else 412.dp,
                 containerHeightDp = 520.dp
             )
             ClipboardTheme(darkTheme = true) {
@@ -1468,5 +1495,61 @@ class ClipboardRegressionTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("plate_options_prefer_stack_pins_${stackStation.id}", useUnmergedTree = true)
             .assertExists()
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w412dp-h892dp")
+    fun weightInputSelectsAllTextWhenFocused() {
+        val state = createDefaultState()
+        val solved = solveAllStations(state)
+        val stationId = state.stations.first().id
+
+        composeRule.setContent {
+            ClipboardTheme(darkTheme = false) {
+                CalculatorScreen(
+                    state = state,
+                    solved = solved,
+                    adaptiveState = AdaptiveLayoutState(
+                        widthTier = WidthTier.COMPACT,
+                        isCompactHeight = false,
+                        posture = FoldablePosture.STANDARD,
+                        isSeparatingHinge = false,
+                        hingeBoundsDp = null,
+                        containerWidthDp = 412.dp,
+                        containerHeightDp = 892.dp
+                    ),
+                    selectedStationId = stationId,
+                    onSelectStation = {},
+                    onUpdateStation = { _, _ -> },
+                    onChangeStationMode = { _, _ -> },
+                    onStepStation = { _, _ -> },
+                    onUpdateIncrement = { _, _, _ -> },
+                    onAddStation = {},
+                    onRemoveStation = {},
+                    onMoveStation = { _, _ -> },
+                    onToggleUnit = {},
+                    onChangeSplitStrategy = {},
+                    onNavigateView = {}
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        val textNode = composeRule.onNode(
+            hasSetTextAction() and hasAnyAncestor(hasTestTag("target_input_$stationId")),
+            useUnmergedTree = true
+        )
+        textNode.performClick()
+        composeRule.waitForIdle()
+
+        val sem = textNode.fetchSemanticsNode()
+        val editable = sem.config[SemanticsProperties.EditableText].text
+        val selection = sem.config[SemanticsProperties.TextSelectionRange]
+        assertTrue("Expected non-empty weight text", editable.isNotEmpty())
+        assertEquals(
+            "Focusing the weight input should select the entire text '$editable'",
+            TextRange(0, editable.length),
+            selection
+        )
     }
 }

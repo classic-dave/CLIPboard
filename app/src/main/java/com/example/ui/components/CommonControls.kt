@@ -55,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,10 +73,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,19 +111,37 @@ fun NumericField(
     showChrome: Boolean = true,
     enabled: Boolean = true,
     textModifier: Modifier = Modifier,
+    selectAllOnFocus: Boolean = true,
     onFocusedChange: (Boolean) -> Unit = {}
 ) {
     val pal = ClipboardTheme.palette
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf(fmtWeight(value)) }
+    var draft by remember {
+        val initial = fmtWeight(value)
+        mutableStateOf(TextFieldValue(text = initial, selection = TextRange(initial.length)))
+    }
+    var pendingSelectAll by remember { mutableStateOf(false) }
     val hoverSource = remember { MutableInteractionSource() }
     val hovered by hoverSource.collectIsHoveredAsState()
 
     LaunchedEffect(value, focused) {
         if (!focused) {
-            draft = fmtWeight(value)
+            val formatted = fmtWeight(value)
+            if (draft.text != formatted) {
+                draft = TextFieldValue(text = formatted, selection = TextRange(formatted.length))
+            }
+        }
+    }
+
+    LaunchedEffect(focused, pendingSelectAll) {
+        if (selectAllOnFocus && focused && pendingSelectAll) {
+            withFrameNanos { }
+            if (focused && pendingSelectAll) {
+                draft = draft.copy(selection = TextRange(0, draft.text.length))
+                pendingSelectAll = false
+            }
         }
     }
 
@@ -161,7 +182,7 @@ fun NumericField(
             value = draft,
             enabled = enabled,
             onValueChange = { incoming ->
-                var cleaned = incoming.filter { ch ->
+                var cleaned = incoming.text.filter { ch ->
                     ch.isDigit() || (allowDecimal && ch == '.')
                 }
                 if (allowDecimal) {
@@ -174,7 +195,24 @@ fun NumericField(
                 if (cleaned.length >= 2 && cleaned.startsWith('0') && cleaned[1].isDigit()) {
                     cleaned = cleaned.trimStart('0').ifEmpty { "0" }
                 }
-                draft = cleaned
+
+                if (selectAllOnFocus && pendingSelectAll && incoming.text == draft.text) {
+                    draft = draft.copy(selection = TextRange(0, draft.text.length))
+                    return@BasicTextField
+                }
+                if (incoming.text != draft.text) {
+                    pendingSelectAll = false
+                }
+
+                val newSelection = if (cleaned == incoming.text) {
+                    TextRange(
+                        start = incoming.selection.start.coerceIn(0, cleaned.length),
+                        end = incoming.selection.end.coerceIn(0, cleaned.length)
+                    )
+                } else {
+                    TextRange(cleaned.length)
+                }
+                draft = TextFieldValue(text = cleaned, selection = newSelection)
                 if (cleaned.isNotEmpty() && cleaned != ".") {
                     val parsed = cleaned.toDoubleOrNull()
                     if (parsed != null && !parsed.isNaN()) {
@@ -198,18 +236,27 @@ fun NumericField(
                     val wasFocused = focused
                     focused = fs.isFocused
                     onFocusedChange(fs.isFocused)
-                    if (wasFocused && !fs.isFocused) {
-                        if (draft.isEmpty() || draft == ".") {
+                    if (!wasFocused && fs.isFocused) {
+                        if (selectAllOnFocus) {
+                            pendingSelectAll = true
+                            draft = draft.copy(selection = TextRange(0, draft.text.length))
+                        }
+                    } else if (wasFocused && !fs.isFocused) {
+                        pendingSelectAll = false
+                        if (draft.text.isEmpty() || draft.text == ".") {
                             val fallback = maxOf(min, 0.0)
-                            draft = fmtWeight(fallback)
+                            val formatted = fmtWeight(fallback)
+                            draft = TextFieldValue(text = formatted, selection = TextRange(formatted.length))
                             onValueChange(fallback)
                         } else {
-                            val parsed = draft.toDoubleOrNull()
+                            val parsed = draft.text.toDoubleOrNull()
                             if (parsed == null) {
-                                draft = fmtWeight(value)
+                                val formatted = fmtWeight(value)
+                                draft = TextFieldValue(text = formatted, selection = TextRange(formatted.length))
                             } else {
                                 val c = clamp(parsed)
-                                draft = fmtWeight(c)
+                                val formatted = fmtWeight(c)
+                                draft = TextFieldValue(text = formatted, selection = TextRange(formatted.length))
                                 onValueChange(c)
                             }
                         }
@@ -244,7 +291,7 @@ fun NumericField(
             if (textAlign == TextAlign.Center) {
                 val textMeasurer = rememberTextMeasurer()
                 val density = LocalDensity.current
-                val measureText = draft.ifEmpty { "0" }
+                val measureText = draft.text.ifEmpty { "0" }
                 val measuredWidthDp = remember(measureText, effectiveStyle, density) {
                     val layout = textMeasurer.measure(
                         text = measureText,

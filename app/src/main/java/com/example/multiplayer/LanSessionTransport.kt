@@ -426,7 +426,7 @@ class LanSessionTransport(
 
     private fun registerNsd(sessionId: String, port: Int) {
         val mgr = nsdManager ?: return
-        val serviceName = "WL_${sessionId.take(12)}"
+        val serviceName = "CB_${sessionId.take(12)}"
         val serviceInfo = NsdServiceInfo().apply {
             this.serviceName = serviceName
             this.serviceType = SERVICE_TYPE
@@ -452,9 +452,9 @@ class LanSessionTransport(
             override fun onDiscoveryStarted(regType: String) {}
             override fun onServiceFound(service: NsdServiceInfo) {
                 if (service.serviceType != SERVICE_TYPE) return
-                val ownName = currentBeacon?.sessionId?.let { "WL_${it.take(12)}" }
+                val ownName = currentBeacon?.sessionId?.let { "CB_${it.take(12)}" }
                 if (ownName != null && service.serviceName == ownName) return
-                if (!service.serviceName.startsWith("WL_")) return
+                if (!service.serviceName.startsWith("CB_")) return
                 try {
                     mgr.resolveService(
                         service,
@@ -464,7 +464,7 @@ class LanSessionTransport(
                                 val hostIp = serviceInfo.host?.hostAddress ?: return
                                 val port = serviceInfo.port
                                 if (port <= 0) return
-                                val sid = serviceInfo.serviceName.removePrefix("WL_")
+                                val sid = serviceInfo.serviceName.removePrefix("CB_")
                                 serviceToSessionMap[serviceInfo.serviceName] = sid
                                 onBeaconSeen(
                                     DiscoveredSession(

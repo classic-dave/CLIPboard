@@ -43,7 +43,9 @@ data class AdaptiveLayoutState(
     val containerHeightDp: Dp
 ) {
     val isMultiColumnCapable: Boolean
-        get() = widthTier != WidthTier.COMPACT && !isCompactHeight
+        get() = containerWidthDp > 0.dp &&
+            containerHeightDp > 0.dp &&
+            containerWidthDp.value * 3f + 0.01f >= containerHeightDp.value * 4f
 
     val isShortWideWindow: Boolean
         get() = widthTier != WidthTier.COMPACT && (
@@ -56,9 +58,8 @@ data class AdaptiveLayoutState(
 
     val gridColumnCount: Int
         get() = when {
-            isCompactHeight && widthTier == WidthTier.COMPACT -> 1
             widthTier == WidthTier.LARGE && posture != FoldablePosture.BOOK -> 3
-            widthTier == WidthTier.EXPANDED || widthTier == WidthTier.MEDIUM -> 2
+            isMultiColumnCapable -> 2
             else -> 1
         }
 }
