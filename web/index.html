@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIPboard — Calculate Loads, Inventory Plates</title>
+  <style>
+    :root {
+      --bg: #eef0ea;
+      --paper: #fffdf8;
+      --ink: #1e2421;
+      --muted: #606a64;
+      --line: #e2dfd5;
+      --accent: #2c5e4f;
+      --accent-soft: #e6f0ec;
+      --clip: #4b5550;
+      --shadow: 0 10px 28px rgba(24, 32, 28, 0.10), 0 2px 6px rgba(24, 32, 28, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 28px 16px 48px;
+      line-height: 1.45;
+    }
+
+    .board {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      padding-top: 18px;
+    }
+
+    .clip {
+      width: 140px;
+      height: 28px;
+      background: linear-gradient(180deg, #68736d 0%, var(--clip) 100%);
+      border-radius: 8px 8px 6px 6px;
+      margin: 0 auto -12px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .paper {
+      background: var(--paper);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: #f6f4ee;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .target-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover { background: var(--accent-soft); }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .total {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid rgba(44, 94, 79, 0.25);
+    }
+
+    .schematic {
+      background: #f8f6f0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 12px;
+      margin-bottom: 18px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 16px 0 8px;
+    }
+
+    .tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chip:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .plate-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .plate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper button {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="clip" aria-hidden="true"></div>
+    <main class="paper">
+      <header>
+        <div>
+          <h1>CLIPboard</h1>
+          <p class="subtitle">Calculate Loads, Inventory Plates — Web Preview</p>
+        </div>
+        <button class="btn-ghost" id="unitToggle" type="button">Unit: lb</button>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Equipment mode">
+        <button class="tab active" data-mode="barbell" type="button">Barbell</button>
+        <button class="tab" data-mode="dumbbell" type="button">Dumbbell Pair</button>
+        <button class="tab" data-mode="stack" type="button">Weight Stack</button>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label for="targetInput">Target Weight (<span id="targetUnitLabel">lb</span>)</label>
+          <div class="target-row">
+            <input id="targetInput" type="number" step="0.5" min="0" value="135" />
+            <button class="btn-ghost" id="resetAutoBtn" type="button" hidden>Reset auto</button>
+          </div>
+        </div>
+        <div>
+          <label for="presetSelect">Base Equipment</label>
+          <select id="presetSelect"></select>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="total" id="achievedText">135 lb</div>
+          <div class="subtitle" id="detailText">45 lb bar + 90 lb plates</div>
+        </div>
+        <span class="badge" id="modeBadge">Auto</span>
+      </div>
+
+      <div class="schematic" id="schematicBox"></div>
+
+      <div class="section-title">Quick-Add Plates</div>
+      <div class="tray" id="quickTray"></div>
+
+      <div class="section-title">Loaded Plates</div>
+      <ul class="plate-list" id="plateList"></ul>
+
+      <p class="note">
+        Starter static web version for GitHub Pages. Inventory and state are stored locally in your browser.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const KG_TO_LB = 2.20462262185;
+    const STORAGE_KEY = "clipboard_web_state_v1";
+
+    const DEFAULT_STATE = {
+      unit: "lb",
+      mode: "barbell",
+      target: 135,
+      manual: null,
+      presets: {
+        barbell: [
+          { id: "bar45", name: "Standard Barbell (45 lb)", weight: 45, unit: "lb" },
+          { id: "bar35", name: "Women's Barbell (35 lb)", weight: 35, unit: "lb" },
+          { id: "bar20k", name: "Olympic Bar (20 kg)", weight: 20, unit: "kg" }
+        ],
+        dumbbell: [
+          { id: "db5", name: "Loadable Handle (5 lb each)", weight: 5, unit: "lb" },
+          { id: "db10", name: "Loadable Handle (10 lb each)", weight: 10, unit: "lb" }
+        ],
+        stack: [
+          { id: "stack10", name: "Cable Stack (10 lb base + 10 lb pins, 1 horn)", top: 10, plate: 10, count: 15, horns: 1, unit: "lb" },
+          { id: "stack15", name: "Dual-Horn Stack (15 lb base + 10 lb pins, 2 horns)", top: 15, plate: 10, count: 18, horns: 2, unit: "lb" }
+        ]
+      },
+      activePreset: {
+        barbell: "bar45",
+        dumbbell: "db5",
+        stack: "stack10"
+      },
+      plates: [
+        { id: "p45", weight: 45, qty: 4, type: "Bumper" },
+        { id: "p25", weight: 25, qty: 4, type: "Bumper" },
+        { id: "p10", weight: 10, qty: 4, type: "Iron" },
+        { id: "p5", weight: 5, qty: 4, type: "Iron" },
+        { id: "p2.5", weight: 2.5, qty: 4, type: "Iron" },
+        { id: "p1.25", weight: 1.25, qty: 4, type: "Clip-on" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function toLb(val, unit) { return unit === "kg" ? val * KG_TO_LB : val; }
+    function fromLb(val, unit) { return unit === "kg" ? val / KG_TO_LB : val; }
+    function fmt(val) {
+      const r = Math.round(val * 100) / 100;
+      return Number.isInteger(r) ? String(r) : String(r);
+    }
+
+    function getPreset() {
+      const list = state.presets[state.mode];
+      return list.find(p => p.id === state.activePreset[state.mode]) || list[0];
+    }
+
+    function multiplierForMode(preset) {
+      if (state.mode === "barbell") return 2;
+      if (state.mode === "dumbbell") return 4;
+      return Math.max(0, preset.horns || 1);
+    }
+
+    function weightMultiplierForMode(preset) {
+      if (state.mode === "stack") return Math.max(0, preset.horns || 1);
+      return 2;
+    }
+
+    function solveGreedy(neededPerUnitLb, mult) {
+      const sorted = [...state.plates].sort((a, b) => b.weight - a.weight);
+      const counts = {};
+      let rem = neededPerUnitLb;
+      for (const p of sorted) {
+        const maxPerUnit = Math.floor(p.qty / mult);
+        if (maxPerUnit <= 0) continue;
+        const take = Math.min(maxPerUnit, Math.floor((rem + 0.015) / p.weight));
+        if (take > 0) {
+          counts[p.id] = take;
+          rem -= take * p.weight;
+        }
+      }
+      return counts;
+    }
+
+    function computeResult() {
+      const preset = getPreset();
+      const mult = multiplierForMode(preset);
+      const wMult = weightMultiplierForMode(preset);
+      const targetLb = toLb(Number(state.target) || 0, state.unit);
+
+      let baseLb = 0;
+      let pinIndex = 0;
+
+      if (state.mode === "stack") {
+        const topLb = toLb(preset.top, preset.unit);
+        const plateLb = toLb(preset.plate, preset.unit);
+        if (state.manual) {
+          pinIndex = state.manual.pinIndex || 0;
+        } else {
+          pinIndex = Math.max(0, Math.min(preset.count, Math.floor((targetLb - topLb + 0.015) / plateLb)));
+        }
+        baseLb = topLb + pinIndex * plateLb;
+      } else {
+        baseLb = toLb(preset.weight, preset.unit);
+      }
+
+      let counts;
+      if (state.manual) {
+        counts = state.manual.counts;
+      } else {
+        const neededTotalLb = Math.max(0, targetLb - baseLb);
+        counts = mult > 0 ? solveGreedy(neededTotalLb / wMult, mult) : {};
+      }
+
+      let plateWeightLb = 0;
+      const entries = [];
+      for (const p of state.plates) {
+        const c = counts[p.id] || 0;
+        if (c > 0) {
+          plateWeightLb += p.weight * c * wMult;
+          entries.push({ plate: p, countPerUnit: c, totalCount: c * mult });
+        }
+      }
+
+      return { preset, mult, wMult, baseLb, pinIndex, counts, plateWeightLb, achievedLb: baseLb + plateWeightLb, entries };
+    }
+
+    function updatePlateDelta(plateId, delta) {
+      const res = computeResult();
+      const nextCounts = { ...res.counts };
+      const plate = state.plates.find(p => p.id === plateId);
+      const maxPerUnit = res.mult > 0 ? Math.floor(plate.qty / res.mult) : 0;
+      const cur = nextCounts[plateId] || 0;
+      const next = Math.max(0, Math.min(maxPerUnit, cur + delta));
+      if (next === cur) return;
+      if (next === 0) delete nextCounts[plateId];
+      else nextCounts[plateId] = next;
+
+      state.manual = { counts: nextCounts, pinIndex: res.pinIndex };
+      saveState();
+      render();
+    }
+
+    function renderSchematic(res) {
+      const box = document.getElementById("schematicBox");
+      const plates = [];
+      for (const e of res.entries) {
+        for (let i = 0; i < e.countPerUnit; i++) plates.push(e.plate.weight);
+      }
+      const plateWidth = 10;
+      const gap = 3;
+      const colorFor = w => (w >= 45 ? "#2c5e4f" : w >= 25 ? "#b84f3c" : w >= 10 ? "#3f5f8a" : "#7c776b");
+      const heightFor = w => Math.max(22, Math.min(68, 22 + w * 0.95));
+
+      let rightRects = "";
+      let leftRects = "";
+      plates.forEach((w, i) => {
+        const h = heightFor(w);
+        const y = 45 - h / 2;
+        const c = colorFor(w);
+        const rx = 250 + i * (plateWidth + gap);
+        const lx = 170 - (i + 1) * (plateWidth + gap);
+        rightRects += `<rect x="${rx}" y="${y}" width="${plateWidth}" height="${h}" rx="2" fill="${c}" />`;
+        leftRects += `<rect x="${lx}" y="${y}" width="${plateWidth}" height="${h}" rx="2" fill="${c}" />`;
+      });
+
+      const barColor = "#4b5550";
+      if (state.mode === "stack") {
+        box.innerHTML = `<svg viewBox="0 0 420 90" width="100%" style="max-width:420px;height:auto;">
+          <rect x="130" y="18" width="160" height="54" rx="6" fill="#d9d4c8" stroke="${barColor}" stroke-width="2" />
+          <text x="210" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1e2421">Pin #${res.pinIndex}</text>
+          <text x="210" y="58" text-anchor="middle" font-size="10" fill="#606a64">${fmt(fromLb(res.baseLb, state.unit))} ${state.unit} stack</text>
+          ${rightRects}
+        </svg>`;
+        return;
+      }
+
+      box.innerHTML = `<svg viewBox="0 0 420 90" width="100%" style="max-width:420px;height:auto;">
+        <rect x="70" y="41" width="280" height="8" rx="4" fill="${barColor}" />
+        <rect x="168" y="34" width="6" height="22" rx="1" fill="#8b928e" />
+        <rect x="246" y="34" width="6" height="22" rx="1" fill="#8b928e" />
+        ${leftRects}
+        ${rightRects}
+      </svg>`;
+    }
+
+    function render() {
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+
+      const select = document.getElementById("presetSelect");
+      const list = state.presets[state.mode];
+      select.innerHTML = list.map(p => `<option value="${p.id}" ${p.id === state.activePreset[state.mode] ? "selected" : ""}>${p.name}</option>`).join("");
+
+      document.getElementById("unitToggle").textContent = `Unit: ${state.unit}`;
+      document.getElementById("targetUnitLabel").textContent = state.unit;
+
+      const targetInput = document.getElementById("targetInput");
+      if (document.activeElement !== targetInput) {
+        targetInput.value = fmt(state.target);
+      }
+
+      const res = computeResult();
+      const achieved = fromLb(res.achievedLb, state.unit);
+      const base = fromLb(res.baseLb, state.unit);
+      const added = fromLb(res.plateWeightLb, state.unit);
+
+      document.getElementById("achievedText").textContent = `${fmt(achieved)} ${state.unit}`;
+      document.getElementById("detailText").textContent =
+        state.mode === "dumbbell"
+          ? `${fmt(base)} ${state.unit} handle + ${fmt(added)} ${state.unit} plates per DB (${fmt(achieved * 2)} ${state.unit} pair)`
+          : `${fmt(base)} ${state.unit} base + ${fmt(added)} ${state.unit} plates`;
+
+      document.getElementById("modeBadge").textContent = state.manual ? "Manual" : "Auto";
+      document.getElementById("resetAutoBtn").hidden = !state.manual;
+
+      renderSchematic(res);
+
+      const tray = document.getElementById("quickTray");
+      tray.innerHTML = state.plates.map(p => {
+        const used = res.counts[p.id] || 0;
+        const maxPerUnit = res.mult > 0 ? Math.floor(p.qty / res.mult) : 0;
+        const disabled = used >= maxPerUnit;
+        return `<button class="chip" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>+${fmt(p.weight)} lb</button>`;
+      }).join("");
+      tray.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => updatePlateDelta(btn.dataset.add, 1));
+      });
+
+      const listEl = document.getElementById("plateList");
+      if (res.entries.length === 0) {
+        listEl.innerHTML = `<li class="plate-row"><span class="subtitle">No plates added.</span></li>`;
+      } else {
+        listEl.innerHTML = res.entries.map(e => {
+          const maxPerUnit = res.mult > 0 ? Math.floor(e.plate.qty / res.mult) : 0;
+          const label = state.mode === "dumbbell"
+            ? `${e.totalCount} total (2 DBs)`
+            : state.mode === "stack"
+              ? `${e.countPerUnit} on horn`
+              : `${e.totalCount} total`;
+          return `<li class="plate-row">
+            <div>
+              <strong>${fmt(e.plate.weight)} lb ${e.plate.type}</strong>
+              <div class="subtitle">${label}</div>
+            </div>
+            <div class="stepper">
+              <button type="button" data-dec="${e.plate.id}" aria-label="Remove ${e.plate.weight} lb">−</button>
+              <span>${e.countPerUnit}</span>
+              <button type="button" data-inc="${e.plate.id}" ${e.countPerUnit >= maxPerUnit ? "disabled" : ""} aria-label="Add ${e.plate.weight} lb">+</button>
+            </div>
+          </li>`;
+        }).join("");
+        listEl.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => updatePlateDelta(b.dataset.dec, -1)));
+        listEl.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => updatePlateDelta(b.dataset.inc, 1)));
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        state.manual = null;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("presetSelect").addEventListener("change", e => {
+      state.activePreset[state.mode] = e.target.value;
+      state.manual = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("targetInput").addEventListener("input", e => {
+      state.target = Number(e.target.value) || 0;
+      state.manual = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetAutoBtn").addEventListener("click", () => {
+      state.manual = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("unitToggle").addEventListener("click", () => {
+      const prev = state.unit;
+      const next = prev === "lb" ? "kg" : "lb";
+      state.target = Math.round(fromLb(toLb(state.target, prev), next) * 10) / 10;
+      state.unit = next;
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
