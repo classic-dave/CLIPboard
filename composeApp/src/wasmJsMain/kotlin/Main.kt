@@ -1,3 +1,7 @@
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -13,12 +17,12 @@ import kotlinx.browser.document
 fun main() {
     ComposeViewport(document.body!!) {
         MaterialTheme {
-            Surface(modifier = Modifier.fillMaxSize()) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color.Blue) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().background(Color.Red).padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("CLIPboard (Compose Multiplatform Wasm)")
+                    Text("CLIPboard (Compose Multiplatform Wasm)", color = Color.White)
                 }
             }
         }
