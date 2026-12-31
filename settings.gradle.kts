@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CLIPboard"
-include(":app")
+include(":app", ":composeApp")
