@@ -1,7 +1,11 @@
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeViewport
 import kotlinx.browser.document
 
@@ -9,9 +13,13 @@ import kotlinx.browser.document
 fun main() {
     ComposeViewport(document.body!!) {
         MaterialTheme {
-            Surface {
-                // Replace with your shared root composable once moved to commonMain
-                Text("CLIPboard (Compose Multiplatform Wasm)")
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("CLIPboard (Compose Multiplatform Wasm)")
+                }
             }
         }
     }
