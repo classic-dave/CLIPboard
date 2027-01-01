@@ -858,7 +858,7 @@ class LocalSessionCoordinator(
                     errorBanner = null
                 )
             }
-            nearby.connectToHost(sess.nearbyEndpointId, cur.displayName)
+            sess.nearbyEndpointId?.let { nearby.connectToHost(it, cur.displayName) }
             armGuestConnectTimeout(sess, attemptedLan = false)
             return
         }
