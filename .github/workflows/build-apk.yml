@@ -28,7 +28,15 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x gradlew
-
+        
+      - name: Copy shared fonts into composeResources
+        run: |
+            mkdir -p composeApp/src/commonMain/composeResources/font
+            cp app/src/main/res/font/dm_sans.ttf composeApp/src/commonMain/composeResources/font/dm_sans.ttf
+            cp app/src/main/res/font/fraunces.ttf composeApp/src/commonMain/composeResources/font/fraunces.ttf
+            cp app/src/main/res/font/jetbrains_mono.ttf composeApp/src/commonMain/composeResources/font/jetbrains_mono.ttf
+            cp app/src/main/res/font/sriracha.ttf composeApp/src/commonMain/composeResources/font/sriracha.ttf
+            
       - name: Restore or create debug keystore
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
