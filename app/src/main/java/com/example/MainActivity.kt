@@ -80,6 +80,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -118,6 +121,7 @@ import com.example.ui.screens.InventoryScreen
 import com.example.ui.screens.InventoryTabletopLayout
 import com.example.ui.screens.SettingsBoardBackContent
 import com.example.ui.theme.ClipboardTheme
+import com.example.ui.theme.overrideClipboardFonts
 
 private const val NEARBY_LAUNCH_PREFS = "clipboard_permissions"
 private const val KEY_NEARBY_PROMPTED_ON_LAUNCH = "nearby_prompted_on_launch"
@@ -125,6 +129,23 @@ private const val KEY_NEARBY_PROMPTED_ON_LAUNCH = "nearby_prompted_on_launch"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+overrideClipboardFonts(
+    dmSans = FontFamily(
+        Font(R.font.dm_sans, FontWeight.Normal),
+        Font(R.font.dm_sans, FontWeight.Medium),
+        Font(R.font.dm_sans, FontWeight.SemiBold),
+        Font(R.font.dm_sans, FontWeight.Bold)
+    ),
+    marker = FontFamily(
+        Font(R.font.sriracha, FontWeight.Normal)
+    ),
+    mono = FontFamily(
+        Font(R.font.jetbrains_mono, FontWeight.Normal),
+        Font(R.font.jetbrains_mono, FontWeight.Medium),
+        Font(R.font.jetbrains_mono, FontWeight.SemiBold),
+        Font(R.font.jetbrains_mono, FontWeight.Bold)
+    )
+)
         enableEdgeToEdge()
         applyImmersiveMode()
         setContent {
