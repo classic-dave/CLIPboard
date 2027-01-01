@@ -48,6 +48,10 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: ./gradlew assembleDebug
 
+      - name: Verify release bundle compiles
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: ./gradlew :app:bundleRelease
+
       - name: Upload debug APK artifact
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
