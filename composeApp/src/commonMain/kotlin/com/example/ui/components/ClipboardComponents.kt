@@ -1380,3 +1380,4 @@ fun BoxScope.ActionFab(
         }
     }
 }
+@Composable fun CurledPaperRollStack(rollAmountProvider: () -> Float = { 0f }, collapseProvider: () -> Float = { 0f }, clipWidthDp: Dp = 160.dp, sheetHorizontalInset: Dp = 20.dp, topInset: Dp = 0.dp, modifier: Modifier = Modifier) {}
