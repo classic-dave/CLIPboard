@@ -281,7 +281,7 @@ object MultiplayerWire {
                     put("id", p.peerId)
                     put("name", p.displayName)
                     put("host", p.isHost)
-                    if (p.transport != null) put("tr", p.transport.name)
+                    p.transport?.let { put("tr", it.name) }
                 }
             )
         }
@@ -316,7 +316,7 @@ object MultiplayerWire {
                     put("id", owner.peerId)
                     put("name", owner.displayName)
                     put("host", owner.isHost)
-                    if (owner.transport != null) put("tr", owner.transport.name)
+                    owner.transport?.let { put("tr", it.name) }
                 }
             )
         }
