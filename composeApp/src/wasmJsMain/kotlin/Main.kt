@@ -56,6 +56,7 @@ import com.example.data.getFreePresetIdsForMode
 import com.example.data.rulesForPreset
 import com.example.data.solveAllStations
 import com.example.ui.adaptive.rememberAdaptiveLayoutState
+import com.example.ui.components.BoardFlip3DContainer
 import com.example.ui.components.ClipboardBoardContainer
 import com.example.ui.components.ClipboardPageFlipViewport
 import com.example.ui.components.ClipboardSideRail
@@ -310,7 +311,7 @@ fun main() {
                                                 .heightIn(min = this@BoxWithConstraints.maxHeight)
                                         ) {
                                             CompositionLocalProvider(LocalMinSheetHeight provides minSheetHeight) {
-                                                if (settingsOpen) {
+                                                BoardFlip3DContainer(showBack = settingsOpen, flipVertically = useSideRail, modifier = Modifier.fillMaxWidth(), backContent = {
                                                     WebSettingsPanel(
                                                         state = state,
                                                         onBack = { settingsOpen = false },
@@ -341,7 +342,7 @@ fun main() {
                                                             )
                                                         }
                                                     )
-                                                } else {
+                                               }, frontContent = {
                                                     ClipboardPageFlipViewport(flipState = pageFlipState, hingeTopOffset = boardTopInset + 37.dp, maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified, outerHorizontalPadding = 0.dp, boardHorizontalPadding = 20.dp, modifier = Modifier.fillMaxWidth()) { pageView -> when (pageView) {
                                                         AppView.CALCULATOR -> CalculatorScreen(
                                                             state = state,
@@ -509,7 +510,7 @@ fun main() {
                                                         )
                                                     }
                                                     }
-                                                }
+                                                })
                                             }
                                         }
                                         if (bottomContentSpacerHeight > 0.dp) {
