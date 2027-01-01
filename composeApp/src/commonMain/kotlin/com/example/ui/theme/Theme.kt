@@ -30,6 +30,18 @@ import org.jetbrains.compose.resources.Font as ResourceFont
 private var dmSansFamilyState by mutableStateOf<FontFamily>(FontFamily.SansSerif)
 private var markerFamilyState by mutableStateOf<FontFamily>(FontFamily.Cursive)
 private var jetBrainsMonoFamilyState by mutableStateOf<FontFamily>(FontFamily.Monospace)
+private var fontsExternallyProvided = false
+
+fun overrideClipboardFonts(
+    dmSans: FontFamily,
+    marker: FontFamily,
+    mono: FontFamily
+) {
+    dmSansFamilyState = dmSans
+    markerFamilyState = marker
+    jetBrainsMonoFamilyState = mono
+    fontsExternallyProvided = true
+}
 
 val DmSansFamily: FontFamily
     get() = dmSansFamilyState
@@ -304,25 +316,27 @@ fun ClipboardTheme(
         )
     }
 
-    val loadedDmSans = FontFamily(
-        ResourceFont(Res.font.dm_sans, FontWeight.Normal),
-        ResourceFont(Res.font.dm_sans, FontWeight.Medium),
-        ResourceFont(Res.font.dm_sans, FontWeight.SemiBold),
-        ResourceFont(Res.font.dm_sans, FontWeight.Bold)
-    )
-    val loadedMarker = FontFamily(
-        ResourceFont(Res.font.sriracha, FontWeight.Normal)
-    )
-    val loadedMono = FontFamily(
-        ResourceFont(Res.font.jetbrains_mono, FontWeight.Normal),
-        ResourceFont(Res.font.jetbrains_mono, FontWeight.Medium),
-        ResourceFont(Res.font.jetbrains_mono, FontWeight.SemiBold)
-    )
-    dmSansFamilyState = loadedDmSans
-    markerFamilyState = loadedMarker
-    jetBrainsMonoFamilyState = loadedMono
+    if (!fontsExternallyProvided) {
+        val loadedDmSans = FontFamily(
+            ResourceFont(Res.font.dm_sans, FontWeight.Normal),
+            ResourceFont(Res.font.dm_sans, FontWeight.Medium),
+            ResourceFont(Res.font.dm_sans, FontWeight.SemiBold),
+            ResourceFont(Res.font.dm_sans, FontWeight.Bold)
+        )
+        val loadedMarker = FontFamily(
+            ResourceFont(Res.font.sriracha, FontWeight.Normal)
+        )
+        val loadedMono = FontFamily(
+            ResourceFont(Res.font.jetbrains_mono, FontWeight.Normal),
+            ResourceFont(Res.font.jetbrains_mono, FontWeight.Medium),
+            ResourceFont(Res.font.jetbrains_mono, FontWeight.SemiBold)
+        )
+        dmSansFamilyState = loadedDmSans
+        markerFamilyState = loadedMarker
+        jetBrainsMonoFamilyState = loadedMono
+    }
 
-    val resolvedTypography = remember(loadedDmSans) { buildClipboardTypography(loadedDmSans) }
+    val resolvedTypography = remember(dmSansFamilyState) { buildClipboardTypography(dmSansFamilyState) }
 
     CompositionLocalProvider(LocalClipboardPalette provides palette) {
         MaterialTheme(
