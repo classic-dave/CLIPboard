@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontFamily
@@ -101,6 +102,9 @@ fun getPlateVisualPalette(
     nativeWeight: Double? = null,
     nativeUnit: WeightUnit = WeightUnit.LB
 ): PlatePalette {
+    if (type == PlateType.MAGNETIC) {
+        return PlatePalette(Color(0xFFDC2626), Color(0xFF2563EB), Color.White) // Split red/blue magnet
+    }
     val w = nativeWeight ?: weightLb
     if (nativeUnit == WeightUnit.KG) {
         return when {
@@ -127,7 +131,6 @@ fun getPlateVisualPalette(
         w >= 9.0 -> PlatePalette(Color(0xFFF3F4F6), Color(0xFF6B7280), Color(0xFF111318)) // 10 lb White
         w >= 4.5 -> PlatePalette(Color(0xFF2563EB), Color(0xFF1E3A8A), Color.White) // 5 lb Blue
         w >= 2.25 -> PlatePalette(Color(0xFF16A34A), Color(0xFF14532D), Color.White) // 2.5 lb Green
-        type == PlateType.MAGNETIC -> PlatePalette(Color(0xFF1E293B), Color(0xFF94A3B8), Color.White)
         w >= 0.9 -> PlatePalette(Color(0xFFDC2626), Color(0xFF7F1D1D), Color.White) // 1 lb Red
         w >= 0.4 -> PlatePalette(Color(0xFFF3F4F6), Color(0xFF6B7280), Color(0xFF111318)) // 0.5 lb White
         else -> PlatePalette(Color(0xFF475569), Color(0xFF1E293B), Color.White) // 0.25 lb Slate
@@ -481,12 +484,36 @@ private fun SingleSideBarSchematic(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(platePal.fill)
-                                )
+                                if (entry.plate.type == PlateType.MAGNETIC) {
+                                    Canvas(modifier = Modifier.size(9.dp)) {
+                                        val r = size.minDimension / 2f
+                                        val tl = Offset(size.width / 2f - r, size.height / 2f - r)
+                                        val sz = Size(r * 2f, r * 2f)
+                                        drawArc(
+                                            color = Color(0xFFDC2626),
+                                            startAngle = 90f,
+                                            sweepAngle = 180f,
+                                            useCenter = true,
+                                            topLeft = tl,
+                                            size = sz
+                                        )
+                                        drawArc(
+                                            color = Color(0xFF2563EB),
+                                            startAngle = -90f,
+                                            sweepAngle = 180f,
+                                            useCenter = true,
+                                            topLeft = tl,
+                                            size = sz
+                                        )
+                                    }
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(platePal.fill)
+                                    )
+                                }
                                 Text(
                                     text = "${entry.countPerUnit}× ${fmtWeight(entry.plate.weight)} ${entry.plate.unit.wire}",
                                     style = TextStyle(
@@ -674,13 +701,11 @@ private fun WeightStackSchematic(
     )
 
     val hasHorns = hornCount > 0 && hornPlates.isNotEmpty()
-    val showHalfStack = hornCount == 2
+    val showHalfStack = false
     val vbW = if (showHalfStack) 168f else if (hasHorns) 304f else 220f
     val topY = when {
-        microPlates.isNotEmpty() && hasHorns -> 38f
         hasHorns -> 32f
-        microPlates.isNotEmpty() -> 26f
-        else -> 18f
+        else -> 22f
     }
     val topH = if (compact) 26f else 32f
     val bottomMargin = 10f
@@ -994,38 +1019,6 @@ private fun WeightStackSchematic(
                 }
             }
 
-            // Micro-weights sitting on top block
-            if (microPlates.isNotEmpty()) {
-                val mw = 28f
-                val mh = 11f
-                val totalW = microPlates.size * (mw + 4f) - 4f
-                microPlates.forEachIndexed { idx, mp ->
-                    val microCenter = if (showHalfStack) cutX + drawnStackW / 2f else cx
-                    val mx = microCenter - totalW / 2f + idx * (mw + 4f)
-                    val pPal = getPlateVisualPalette(mp.type, mp.weightLb, mp.nativeWeight, mp.unit)
-                    drawRoundRect(
-                        color = pPal.fill,
-                        topLeft = Offset(ox + mx * s, oy + (topY - mh - 2f) * s),
-                        size = Size(mw * s, mh * s),
-                        cornerRadius = CornerRadius(2f * s, 2f * s)
-                    )
-                    drawRoundRect(
-                        color = pPal.stroke,
-                        topLeft = Offset(ox + mx * s, oy + (topY - mh - 2f) * s),
-                        size = Size(mw * s, mh * s),
-                        cornerRadius = CornerRadius(2f * s, 2f * s),
-                        style = Stroke(width = 1f * s)
-                    )
-                    drawCenteredText(textMeasurer = textMeasurer, 
-                        text = mp.label,
-                        cx = ox + (mx + mw / 2f) * s,
-                        cy = oy + (topY - mh / 2f - 2f) * s,
-                        color = pPal.text,
-                        sizePx = 7.5f * s
-                    )
-                }
-            }
-
             // Draw stack stem, top block, lower plates, and inactive holes (truly clipped on half-stack)
             val topCenterY = topY + topH / 2f
             fun drawStackBody() {
@@ -1096,6 +1089,77 @@ private fun WeightStackSchematic(
                 )
             } else {
                 drawStackBody()
+            }
+
+            // Micro-weights mounted on front center of the top horn block
+            if (microPlates.isNotEmpty()) {
+                val discD = (topH * 0.84f).coerceIn(21f, 27f)
+                val gap = 4f
+                val totalW = microPlates.size * discD + (microPlates.size - 1) * gap
+                microPlates.forEachIndexed { idx, mp ->
+                    val mcx = ox + (cx - totalW / 2f + discD / 2f + idx * (discD + gap)) * s
+                    val mcy = oy + topCenterY * s
+                    val r = (discD / 2f) * s
+                    val topLeft = Offset(mcx - r, mcy - r)
+                    val discSize = Size(r * 2f, r * 2f)
+                    if (mp.type == PlateType.MAGNETIC) {
+                        drawArc(
+                            color = Color(0xFFDC2626),
+                            startAngle = 90f,
+                            sweepAngle = 180f,
+                            useCenter = true,
+                            topLeft = topLeft,
+                            size = discSize
+                        )
+                        drawArc(
+                            color = Color(0xFF2563EB),
+                            startAngle = -90f,
+                            sweepAngle = 180f,
+                            useCenter = true,
+                            topLeft = topLeft,
+                            size = discSize
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.25f),
+                            radius = r,
+                            center = Offset(mcx, mcy),
+                            style = Stroke(width = 1f * s)
+                        )
+                        drawCenteredText(
+                            textMeasurer = textMeasurer,
+                            text = mp.label,
+                            cx = mcx,
+                            cy = mcy,
+                            color = Color.White,
+                            sizePx = (if (mp.label.length >= 4) 7.4f else 8.6f) * s
+                        )
+                    } else {
+                        val pPal = getPlateVisualPalette(mp.type, mp.weightLb, mp.nativeWeight, mp.unit)
+                        val mw = 28f
+                        val mh = 11f
+                        drawRoundRect(
+                            color = pPal.fill,
+                            topLeft = Offset(mcx - (mw / 2f) * s, mcy - (mh / 2f) * s),
+                            size = Size(mw * s, mh * s),
+                            cornerRadius = CornerRadius(2f * s, 2f * s)
+                        )
+                        drawRoundRect(
+                            color = pPal.stroke,
+                            topLeft = Offset(mcx - (mw / 2f) * s, mcy - (mh / 2f) * s),
+                            size = Size(mw * s, mh * s),
+                            cornerRadius = CornerRadius(2f * s, 2f * s),
+                            style = Stroke(width = 1f * s)
+                        )
+                        drawCenteredText(
+                            textMeasurer = textMeasurer,
+                            text = mp.label,
+                            cx = mcx,
+                            cy = mcy,
+                            color = pPal.text,
+                            sizePx = 7.5f * s
+                        )
+                    }
+                }
             }
 
             // Front-facing yellow selector pin slides smoothly between slots and fades on 0
@@ -1279,12 +1343,29 @@ private fun DrawScope.drawPlateRect(textMeasurer: TextMeasurer,
     label: String
 ) {
     val radius = if (type == PlateType.BUMPER) 4f * dpPx else 2f * dpPx
-    drawRoundRect(
-        color = pPal.fill,
-        topLeft = Offset(x, y),
-        size = Size(w, h),
-        cornerRadius = CornerRadius(radius, radius)
-    )
+    if (type == PlateType.MAGNETIC) {
+        drawRoundRect(
+            color = Color(0xFFDC2626),
+            topLeft = Offset(x, y),
+            size = Size(w, h),
+            cornerRadius = CornerRadius(radius, radius)
+        )
+        clipRect(left = x, top = y + h / 2f, right = x + w, bottom = y + h) {
+            drawRoundRect(
+                color = Color(0xFF2563EB),
+                topLeft = Offset(x, y),
+                size = Size(w, h),
+                cornerRadius = CornerRadius(radius, radius)
+            )
+        }
+    } else {
+        drawRoundRect(
+            color = pPal.fill,
+            topLeft = Offset(x, y),
+            size = Size(w, h),
+            cornerRadius = CornerRadius(radius, radius)
+        )
+    }
 
     val dash = if (type == PlateType.MAGNETIC) {
         PathEffect.dashPathEffect(floatArrayOf(3.5f * dpPx, 1.8f * dpPx))
@@ -1292,7 +1373,7 @@ private fun DrawScope.drawPlateRect(textMeasurer: TextMeasurer,
         null
     }
     drawRoundRect(
-        color = pPal.stroke,
+        color = if (type == PlateType.MAGNETIC) Color(0xFF1E293B) else pPal.stroke,
         topLeft = Offset(x, y),
         size = Size(w, h),
         cornerRadius = CornerRadius(radius, radius),
