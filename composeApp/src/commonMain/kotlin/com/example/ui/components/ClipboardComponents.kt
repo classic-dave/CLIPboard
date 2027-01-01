@@ -86,6 +86,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -1380,4 +1381,159 @@ fun BoxScope.ActionFab(
         }
     }
 }
-@Composable fun CurledPaperRollStack(rollAmountProvider: () -> Float = { 0f }, collapseProvider: () -> Float = { 0f }, clipWidthDp: Dp = 160.dp, sheetHorizontalInset: Dp = 20.dp, topInset: Dp = 0.dp, modifier: Modifier = Modifier) {}
+
+/**
+ * Cylindrical loop of paper flipped UP and OVER the top edge of the clipboard,
+ * concealing the metal clasp underneath.
+ *
+ * Visually distinguishes 1 curled page (`stackDepth = 0f`) from 2 curled pages (`stackDepth = 1f`)
+ * within the same footprint by shifting curvature lighting, sheen width/position, under-belly
+ * occlusion, edge thickness cues, and cast shadow depth/spread to convey a larger-radius arch.
+ */
+@Composable
+fun CurledPaperRollStack(
+    rollAmountProvider: () -> Float,
+    collapseProvider: () -> Float,
+    @Suppress("UNUSED_PARAMETER") clipWidthDp: Dp,
+    sheetHorizontalInset: Dp = 10.dp,
+    topInset: Dp = 0.dp,
+    modifier: Modifier = Modifier
+) {
+    val pal = ClipboardTheme.palette
+
+    Canvas(modifier = modifier.fillMaxWidth()) {
+        val rawRoll = rollAmountProvider().coerceIn(0f, 2f)
+        if (rawRoll <= 0.50f) return@Canvas
+
+        val c = collapseProvider().coerceIn(0f, 1f)
+        val w = size.width
+        val inset = sheetHorizontalInset.toPx()
+        val left = inset
+        val right = (w - inset).coerceAtLeast(left + 1f)
+        val sheetW = right - left
+
+        // Reveal behind the turning sheet during the second half of Flip 1 (0.54 -> 0.94)
+        val firstRaw = ((rawRoll - 0.54f) / 0.40f).coerceIn(0f, 1f)
+        val firstLayer = 1f - (1f - firstRaw) * (1f - firstRaw)
+        if (firstLayer <= 0.005f) return@Canvas
+
+        // Swell from tighter 1-page loop to larger-radius 2-page arch during Flip 2 (1.54 -> 1.94)
+        val stackRaw = ((rawRoll - 1.54f) / 0.40f).coerceIn(0f, 1f)
+        val stackDepth = 1f - (1f - stackRaw) * (1f - stackRaw)
+
+        val foldBottomRestY = (topInset + 37.dp).toPx()
+        val foldBottomCollapsedY = (topInset + 22.dp).toPx()
+        val foldBottomY = foldBottomRestY + (foldBottomCollapsedY - foldBottomRestY) * c
+        val foldTopY = 0f
+
+        val activeBottomY = foldBottomY
+        val activeTopY = foldBottomY - (foldBottomY - foldTopY) * firstLayer
+        val rollH = (activeBottomY - activeTopY).coerceAtLeast(1f)
+
+        // Larger 2-page arch stands higher off the board -> broader, deeper shadow cast below
+        val castShadowAlpha = (if (pal.isDark) 0.44f else 0.24f) + (if (pal.isDark) 0.34f else 0.28f) * stackDepth
+        val castShadowHeightDp = 10f + 14f * stackDepth
+        val castH = castShadowHeightDp.dp.toPx() * (1f - 0.32f * c) * firstLayer
+        if (castH > 0.5f) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.00f to pal.paperCurlShadow.copy(alpha = castShadowAlpha * firstLayer),
+                        0.16f to pal.paperCurlShadow.copy(alpha = castShadowAlpha * (0.58f + 0.14f * stackDepth) * firstLayer),
+                        0.52f to pal.paperCurlShadow.copy(alpha = castShadowAlpha * (0.18f + 0.12f * stackDepth) * firstLayer),
+                        1.00f to Color.Transparent
+                    ),
+                    startY = activeBottomY - 0.5.dp.toPx(),
+                    endY = activeBottomY + castH
+                ),
+                topLeft = Offset(left, activeBottomY - 0.5.dp.toPx()),
+                size = Size(sheetW, castH + 0.5.dp.toPx())
+            )
+        }
+
+        // Shift highlight crown & belly shadow to distinguish tight 1-sheet vs larger-radius 2-sheet curve
+        val sheenPeakColor = lerp(
+            pal.paperCurlHi,
+            Color.White,
+            if (pal.isDark) (0.10f + 0.06f * stackDepth) else (0.38f + 0.18f * stackDepth)
+        )
+        val topRimColor = lerp(pal.paperCurlMid, pal.paperCurlBack, 0.52f * stackDepth)
+        val upperShoulderColor = lerp(pal.paperCurlHi, pal.paperCurlMid, 0.28f * stackDepth)
+        val lowerBellyColor = lerp(pal.paperCurlHi, pal.paperCurlMid, 0.22f * stackDepth)
+        val wrapMidColor = lerp(pal.paperCurlMid, pal.paperCurlBack, 0.35f + 0.45f * stackDepth)
+        val deepUnderShade = lerp(
+            pal.paperCurlBack,
+            Color.Black,
+            (if (pal.isDark) 0.20f else 0.08f) + (if (pal.isDark) 0.24f else 0.18f) * stackDepth
+        )
+        val bottomLipShade = lerp(
+            pal.paperCurlBack,
+            Color.Black,
+            (if (pal.isDark) 0.28f else 0.13f) + (if (pal.isDark) 0.26f else 0.21f) * stackDepth
+        )
+
+        val upperStop = 0.11f + 0.06f * stackDepth
+        val crownStop = 0.26f + 0.14f * stackDepth
+        val bellyStop = 0.48f + 0.12f * stackDepth
+        val wrapStop = 0.76f - 0.05f * stackDepth
+        val tuckStop = 0.91f - 0.04f * stackDepth
+
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0.00f to topRimColor,
+                    upperStop to upperShoulderColor,
+                    crownStop to sheenPeakColor,
+                    bellyStop to lowerBellyColor,
+                    wrapStop to wrapMidColor,
+                    tuckStop to deepUnderShade,
+                    1.00f to bottomLipShade
+                ),
+                startY = activeTopY,
+                endY = activeBottomY
+            ),
+            topLeft = Offset(left, activeTopY),
+            size = Size(sheetW, rollH)
+        )
+
+        // Stronger cylindrical flank wrap on the 2-page arch reinforces radial 3D volume
+        val flankAlpha = (0.07f + 0.12f * stackDepth) * firstLayer
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colorStops = arrayOf(
+                    0.00f to pal.paperCurlShadow.copy(alpha = flankAlpha),
+                    0.08f to Color.Transparent,
+                    0.92f to Color.Transparent,
+                    1.00f to pal.paperCurlShadow.copy(alpha = flankAlpha)
+                ),
+                startX = left,
+                endX = right
+            ),
+            topLeft = Offset(left, activeTopY),
+            size = Size(sheetW, rollH)
+        )
+
+        val sideAlpha = ((if (pal.isDark) 0.42f else 0.55f) + 0.18f * stackDepth) * firstLayer
+        val sideStroke = (0.75f + 0.65f * stackDepth).dp.toPx()
+        drawLine(
+            color = pal.paperCurlEdge.copy(alpha = sideAlpha),
+            start = Offset(left, activeTopY),
+            end = Offset(left, activeBottomY),
+            strokeWidth = sideStroke
+        )
+        drawLine(
+            color = pal.paperCurlEdge.copy(alpha = sideAlpha),
+            start = Offset(right, activeTopY),
+            end = Offset(right, activeBottomY),
+            strokeWidth = sideStroke
+        )
+        drawLine(
+            color = pal.paperCurlShadow.copy(
+                alpha = ((if (pal.isDark) 0.48f else 0.28f) + 0.18f * stackDepth) * firstLayer
+            ),
+            start = Offset(left, activeBottomY),
+            end = Offset(right, activeBottomY),
+            strokeWidth = (0.9f + 0.45f * stackDepth).dp.toPx()
+        )
+    }
+}
