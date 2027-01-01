@@ -143,57 +143,6 @@ fun SessionHeaderPill(
     }
 }
 
-/**
- * Tactile notice banner displayed on Host-managed tabs when connected as a Guest.
- */
-@Composable
-fun GuestReadOnlyBanner(
-    hostName: String,
-    subject: String,
-    onOpenSession: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val pal = ClipboardTheme.palette
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = pal.highlightSoft,
-        border = BorderStroke(1.dp, pal.highlight.copy(alpha = 0.55f)),
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onOpenSession)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Lock,
-                contentDescription = null,
-                tint = pal.highlight,
-                modifier = Modifier.size(17.dp)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Shared view — $subject managed by $hostName",
-                    fontFamily = DmSansFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.5.sp,
-                    color = pal.text
-                )
-                Text(
-                    text = "Your personal solo setup stays saved safely on this device.",
-                    fontFamily = DmSansFamily,
-                    fontSize = 11.5.sp,
-                    color = pal.textMuted
-                )
-            }
-        }
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LocalSessionDialog(
