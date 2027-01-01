@@ -202,7 +202,7 @@ fun ClipboardPageFlipViewport(
                     val frac = currentFrac()
                     val shadowFade = (1f - (frac / 0.88f)).coerceIn(0f, 1f)
                     if (shadowFade > 0.005f) {
-                        val liftSin = sin(frac * Math.PI).toFloat()
+                        val liftSin = sin(frac * kotlin.math.PI).toFloat()
                         val hingeY = hingeTopOffset.toPx().coerceIn(0f, size.height * 0.35f)
                         val coverAlpha = (0.30f * shadowFade * (0.45f + 0.55f * liftSin)).coerceIn(0f, 0.40f)
                         val shadowEndY = (hingeY + (size.height - hingeY) * (0.28f + 0.72f * shadowFade))
