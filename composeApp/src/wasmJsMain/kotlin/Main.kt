@@ -303,7 +303,7 @@ fun main() {
                                             horizontalPadding = 20.dp,
                                             shape = RoundedCornerShape(22.dp),
                                             modifier = Modifier
-                                                .widthIn(max = boardMaxWidth)
+                                                .fillMaxWidth()
                                                 .heightIn(min = this@BoxWithConstraints.maxHeight)
                                         ) {
                                             CompositionLocalProvider(LocalMinSheetHeight provides minSheetHeight) {
@@ -521,7 +521,7 @@ fun main() {
                                             if (activeView == AppView.INVENTORY) invScrollState.value.toFloat()
                                             else eqScrollState.value.toFloat()
                                         },
-                                        maxBoardWidth = boardMaxWidth,
+                                        maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
                                         outerHorizontalPadding = 0.dp,
                                         boardHorizontalPadding = 20.dp,
                                         topInset = boardTopInset,
