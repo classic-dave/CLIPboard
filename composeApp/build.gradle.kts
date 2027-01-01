@@ -31,6 +31,10 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.materialIconsExtended)
             implementation(compose.ui)
+            implementation(compose.components.resources)
         }
     }
+}
+compose.resources {
+    packageOfResClass = "com.example.shared.resources"
 }
