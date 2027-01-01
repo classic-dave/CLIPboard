@@ -268,12 +268,6 @@ fun main() {
                     val boardMaxWidth = if (useSideRail) 1120.dp else 840.dp
                     val minSheetHeight = (maxHeight - boardTopInset - paperTopOffset - boardBottomPadding)
                         .coerceAtLeast(0.dp)
-                    val pageScroll = when {
-                        settingsOpen -> settingsScrollState
-                        activeView == AppView.CALCULATOR -> calcScrollState
-                        activeView == AppView.INVENTORY -> invScrollState
-                        else -> eqScrollState
-                    }
                     val rollAmount = pageFlipState.rollAmount
 
                     CompositionLocalProvider(LocalSheetBottomClearance provides sheetBottomClearance) {
@@ -306,23 +300,27 @@ fun main() {
                                         .weight(1f)
                                         .fillMaxHeight()
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .verticalScroll(pageScroll),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        ClipboardBoardContainer(
-                                            topPadding = boardTopInset + paperTopOffset,
-                                            bottomPadding = boardBottomPadding,
-                                            horizontalPadding = 20.dp,
-                                            shape = RoundedCornerShape(22.dp),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .heightIn(min = this@BoxWithConstraints.maxHeight)
-                                        ) {
-                                            CompositionLocalProvider(LocalMinSheetHeight provides minSheetHeight) {
-                                                BoardFlip3DContainer(showBack = settingsOpen, flipVertically = useSideRail, modifier = Modifier.fillMaxWidth(), backContent = {
+                                    BoardFlip3DContainer(
+                                        showBack = settingsOpen,
+                                        flipVertically = useSideRail,
+                                        modifier = Modifier.fillMaxSize(),
+                                        backContent = {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .verticalScroll(settingsScrollState),
+                                                horizontalAlignment = Alignment.CenterHorizontally
+                                            ) {
+                                                ClipboardBoardContainer(
+                                                    topPadding = boardTopInset + paperTopOffset,
+                                                    bottomPadding = boardBottomPadding,
+                                                    horizontalPadding = 20.dp,
+                                                    shape = RoundedCornerShape(22.dp),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .heightIn(min = this@BoxWithConstraints.maxHeight)
+                                                ) {
+                                                    CompositionLocalProvider(LocalMinSheetHeight provides minSheetHeight) {
                                                     WebSettingsPanel(
                                                         state = state,
                                                         onBack = { settingsOpen = false },
@@ -353,9 +351,60 @@ fun main() {
                                                             )
                                                         }
                                                     )
-                                               }, frontContent = {
-                                                    Box(modifier = Modifier.fillMaxWidth()) {
-                                                        ClipboardPageFlipViewport(flipState = pageFlipState, hingeTopOffset = boardTopInset + 37.dp, maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified, outerHorizontalPadding = 0.dp, boardHorizontalPadding = 20.dp, modifier = Modifier.fillMaxWidth()) { pageView -> when (pageView) {
+                                                    }
+                                                }
+                                                if (bottomContentSpacerHeight > 0.dp) {
+                                                    Spacer(modifier = Modifier.height(bottomContentSpacerHeight))
+                                                }
+                                            }
+                                        },
+                                        frontContent = {
+                                            ClipboardPageFlipViewport(
+                                                flipState = pageFlipState,
+                                                hingeTopOffset = boardTopInset + 37.dp,
+                                                maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
+                                                outerHorizontalPadding = 0.dp,
+                                                boardHorizontalPadding = 20.dp,
+                                                clipOverlay = {
+                                                    StationaryClipboardClip(
+                                                        rollAmountProvider = { rollAmount },
+                                                        collapseProvider = { 0f },
+                                                        clipScrollOffsetProvider = { calcScrollState.value.toFloat() },
+                                                        rollScrollOffsetProvider = {
+                                                            if (activeView == AppView.INVENTORY) invScrollState.value.toFloat()
+                                                            else eqScrollState.value.toFloat()
+                                                        },
+                                                        maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
+                                                        outerHorizontalPadding = 0.dp,
+                                                        boardHorizontalPadding = 20.dp,
+                                                        topInset = boardTopInset,
+                                                        modifier = Modifier.align(Alignment.TopCenter)
+                                                    )
+                                                },
+                                                modifier = Modifier.fillMaxSize()
+                                            ) { pageView ->
+                                                val currentPageScroll = when (pageView) {
+                                                    AppView.CALCULATOR -> calcScrollState
+                                                    AppView.INVENTORY -> invScrollState
+                                                    AppView.EQUIPMENT -> eqScrollState
+                                                }
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .verticalScroll(currentPageScroll),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    ClipboardBoardContainer(
+                                                        topPadding = boardTopInset + paperTopOffset,
+                                                        bottomPadding = boardBottomPadding,
+                                                        horizontalPadding = 20.dp,
+                                                        shape = RoundedCornerShape(22.dp),
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .heightIn(min = this@BoxWithConstraints.maxHeight)
+                                                    ) {
+                                                        CompositionLocalProvider(LocalMinSheetHeight provides minSheetHeight) {
+                                                            when (pageView) {
                                                         AppView.CALCULATOR -> CalculatorScreen(
                                                             state = state,
                                                             solved = solved,
@@ -520,30 +569,16 @@ fun main() {
                                                                 state = state.copy(stacks = stacks)
                                                             },
                                                         )
+                                                            }
+                                                        }
                                                     }
-}
-StationaryClipboardClip(
-rollAmountProvider = { rollAmount },
-collapseProvider = { 0f },
-clipScrollOffsetProvider = { calcScrollState.value.toFloat() },
-rollScrollOffsetProvider = {
-if (activeView == AppView.INVENTORY) invScrollState.value.toFloat()
-else eqScrollState.value.toFloat()
-},
-maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
-outerHorizontalPadding = 0.dp,
-boardHorizontalPadding = 0.dp,
-topInset = 0.dp,
-modifier = Modifier.align(Alignment.TopCenter)
-)
-}
-})
+                                                    if (bottomContentSpacerHeight > 0.dp) {
+                                                        Spacer(modifier = Modifier.height(bottomContentSpacerHeight))
+                                                    }
+                                                }
                                             }
                                         }
-                                        if (bottomContentSpacerHeight > 0.dp) {
-                                            Spacer(modifier = Modifier.height(bottomContentSpacerHeight))
-                                        }
-                                    }
+                                    )
 
 
                                 }
