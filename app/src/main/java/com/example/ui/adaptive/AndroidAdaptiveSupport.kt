@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,51 +17,6 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import androidx.window.layout.WindowLayoutInfo
 import kotlinx.coroutines.flow.map
-
-enum class WidthTier {
-    COMPACT,    // < 600dp (phones, folded cover screens, split-screen thirds)
-    MEDIUM,     // 600..839dp (1:1 square foldable inner displays, portrait tablets)
-    EXPANDED,   // 840..1199dp (4:3 unfolded foldables, landscape tablets)
-    LARGE       // >= 1200dp (large tablets, desktops, Chromebooks)
-}
-
-enum class FoldablePosture {
-    STANDARD,
-    BOOK,       // Vertical separating fold or half-opened vertical hinge
-    TABLETOP    // Horizontal separating fold or half-opened horizontal hinge
-}
-
-@Immutable
-data class AdaptiveLayoutState(
-    val widthTier: WidthTier,
-    val isCompactHeight: Boolean,
-    val posture: FoldablePosture,
-    val isSeparatingHinge: Boolean,
-    val hingeBoundsDp: DpRect?,
-    val containerWidthDp: Dp,
-    val containerHeightDp: Dp
-) {
-    val isMultiColumnCapable: Boolean
-        get() = containerWidthDp > 0.dp &&
-            containerHeightDp > 0.dp &&
-            containerWidthDp.value * 3f + 0.01f >= containerHeightDp.value * 4f
-
-    val isShortWideWindow: Boolean
-        get() = widthTier != WidthTier.COMPACT && (
-            containerHeightDp < 560.dp ||
-            (containerWidthDp >= containerHeightDp * 1.15f && containerHeightDp < 620.dp)
-        )
-
-    val useSideNavigationRail: Boolean
-        get() = isShortWideWindow && posture != FoldablePosture.TABLETOP
-
-    val gridColumnCount: Int
-        get() = when {
-            widthTier == WidthTier.LARGE && posture != FoldablePosture.BOOK -> 3
-            isMultiColumnCapable -> 2
-            else -> 1
-        }
-}
 
 @Composable
 fun rememberFoldingFeatures(activity: Activity): List<FoldingFeature> {
