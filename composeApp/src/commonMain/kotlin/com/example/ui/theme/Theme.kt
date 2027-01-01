@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -17,12 +21,24 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.shared.resources.Res
+import com.example.shared.resources.dm_sans
+import com.example.shared.resources.jetbrains_mono
+import com.example.shared.resources.sriracha
+import org.jetbrains.compose.resources.Font as ResourceFont
 
-val DmSansFamily = FontFamily.SansSerif
+private var dmSansFamilyState by mutableStateOf<FontFamily>(FontFamily.SansSerif)
+private var markerFamilyState by mutableStateOf<FontFamily>(FontFamily.Cursive)
+private var jetBrainsMonoFamilyState by mutableStateOf<FontFamily>(FontFamily.Monospace)
 
-val MarkerFamily = FontFamily.Cursive
+val DmSansFamily: FontFamily
+    get() = dmSansFamilyState
 
-val JetBrainsMonoFamily = FontFamily.Monospace
+val MarkerFamily: FontFamily
+    get() = markerFamilyState
+
+val JetBrainsMonoFamily: FontFamily
+    get() = jetBrainsMonoFamilyState
 
 @Immutable
 data class ClipboardPalette(
@@ -147,83 +163,85 @@ val DarkClipboardPalette = ClipboardPalette(
 
 val LocalClipboardPalette = staticCompositionLocalOf { LightClipboardPalette }
 
-val ClipboardTypography = Typography(
+private fun buildClipboardTypography(sansFamily: FontFamily): Typography = Typography(
     displaySmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 30.sp,
         lineHeight = 36.sp,
         letterSpacing = (-0.5).sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
         letterSpacing = (-0.3).sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 26.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 21.sp
     ),
     titleSmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 19.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = DmSansFamily,
+        fontFamily = sansFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
         fontFeatureSettings = "tnum, lnum"
     )
 )
+
+val ClipboardTypography: Typography = buildClipboardTypography(FontFamily.SansSerif)
 
 val ClipboardShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
@@ -286,10 +304,30 @@ fun ClipboardTheme(
         )
     }
 
+    val loadedDmSans = FontFamily(
+        ResourceFont(Res.font.dm_sans, FontWeight.Normal),
+        ResourceFont(Res.font.dm_sans, FontWeight.Medium),
+        ResourceFont(Res.font.dm_sans, FontWeight.SemiBold),
+        ResourceFont(Res.font.dm_sans, FontWeight.Bold)
+    )
+    val loadedMarker = FontFamily(
+        ResourceFont(Res.font.sriracha, FontWeight.Normal)
+    )
+    val loadedMono = FontFamily(
+        ResourceFont(Res.font.jetbrains_mono, FontWeight.Normal),
+        ResourceFont(Res.font.jetbrains_mono, FontWeight.Medium),
+        ResourceFont(Res.font.jetbrains_mono, FontWeight.SemiBold)
+    )
+    dmSansFamilyState = loadedDmSans
+    markerFamilyState = loadedMarker
+    jetBrainsMonoFamilyState = loadedMono
+
+    val resolvedTypography = remember(loadedDmSans) { buildClipboardTypography(loadedDmSans) }
+
     CompositionLocalProvider(LocalClipboardPalette provides palette) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = ClipboardTypography,
+            typography = resolvedTypography,
             shapes = ClipboardShapes,
             content = content
         )
