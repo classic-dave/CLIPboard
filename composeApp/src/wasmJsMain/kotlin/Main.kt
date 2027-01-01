@@ -532,8 +532,8 @@ else eqScrollState.value.toFloat()
 },
 maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
 outerHorizontalPadding = 0.dp,
-boardHorizontalPadding = 20.dp,
-topInset = boardTopInset,
+boardHorizontalPadding = 0.dp,
+topInset = 0.dp,
 modifier = Modifier.align(Alignment.TopCenter)
 )
 }
