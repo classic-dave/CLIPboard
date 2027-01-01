@@ -1141,7 +1141,7 @@ private fun StationSelectorStrip(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = String.format("%02d", idx + 1),
+                            text = (idx + 1).toString().padStart(2, '0'),
                             style = TextStyle(
                                 fontFamily = DmSansFamily,
                                 fontWeight = FontWeight.Medium,
@@ -1310,7 +1310,7 @@ private fun StationHeaderBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
             Text(
-                text = String.format("%02d", index + 1),
+                text = (index + 1).toString().padStart(2, '0'),
                 style = TextStyle(
                     fontFamily = DmSansFamily,
                     fontWeight = FontWeight.SemiBold,
