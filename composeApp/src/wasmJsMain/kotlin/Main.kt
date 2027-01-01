@@ -305,6 +305,7 @@ fun main() {
                                         flipVertically = useSideRail,
                                         modifier = Modifier.fillMaxSize(),
                                         backContent = {
+                                            Box(modifier = Modifier.fillMaxSize()) {
                                             Column(
                                                 modifier = Modifier
                                                     .fillMaxSize()
@@ -356,6 +357,13 @@ fun main() {
                                                 if (bottomContentSpacerHeight > 0.dp) {
                                                     Spacer(modifier = Modifier.height(bottomContentSpacerHeight))
                                                 }
+                                            }
+                                            BackOfClipboardClip(
+                                                clipWidth = 160.dp,
+                                                modifier = Modifier
+                                                    .align(Alignment.TopCenter)
+                                                    .padding(top = boardTopInset)
+                                            )
                                             }
                                         },
                                         frontContent = {
@@ -714,12 +722,9 @@ private fun WebSettingsPanel(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 18.dp, bottom = 24.dp),
+            .padding(top = 34.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            BackOfClipboardClip(clipWidth = 160.dp)
-        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
