@@ -57,6 +57,7 @@ import com.example.data.rulesForPreset
 import com.example.data.solveAllStations
 import com.example.ui.adaptive.rememberAdaptiveLayoutState
 import com.example.ui.components.ClipboardBoardContainer
+import com.example.ui.components.ClipboardPageFlipViewport
 import com.example.ui.components.ClipboardSideRail
 import com.example.ui.components.EditActionsOverlay
 import com.example.ui.components.EditMenuAction
@@ -64,6 +65,7 @@ import com.example.ui.components.FloatingPaperBottomBar
 import com.example.ui.components.LocalMinSheetHeight
 import com.example.ui.components.LocalSheetBottomClearance
 import com.example.ui.components.StationaryClipboardClip
+import com.example.ui.components.rememberPageFlipState
 import com.example.ui.screens.CalculatorScreen
 import com.example.ui.screens.EquipmentScreen
 import com.example.ui.screens.InventoryScreen
@@ -85,6 +87,7 @@ fun main() {
         val invScrollState = rememberScrollState()
         val eqScrollState = rememberScrollState()
         val settingsScrollState = rememberScrollState()
+        val pageFlipState = rememberPageFlipState(targetView = activeView)
 
         val solved = remember(state) { solveAllStations(state) }
         val systemDark = isSystemInDarkTheme()
@@ -259,7 +262,7 @@ fun main() {
                         activeView == AppView.INVENTORY -> invScrollState
                         else -> eqScrollState
                     }
-                    val rollAmount = if (!settingsOpen && activeView != AppView.CALCULATOR) 1f else 0f
+                    val rollAmount = if (!settingsOpen) pageFlipState.rollAmount else 0f
 
                     CompositionLocalProvider(LocalSheetBottomClearance provides sheetBottomClearance) {
                         Box(modifier = Modifier.fillMaxSize()) {
@@ -339,7 +342,7 @@ fun main() {
                                                         }
                                                     )
                                                 } else {
-                                                    when (activeView) {
+                                                    ClipboardPageFlipViewport(flipState = pageFlipState, hingeTopOffset = boardTopInset + 37.dp, maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified, outerHorizontalPadding = 0.dp, boardHorizontalPadding = 20.dp, modifier = Modifier.fillMaxWidth()) { pageView -> when (pageView) {
                                                         AppView.CALCULATOR -> CalculatorScreen(
                                                             state = state,
                                                             solved = solved,
@@ -504,6 +507,7 @@ fun main() {
                                                                 state = state.copy(stacks = stacks)
                                                             },
                                                         )
+                                                    }
                                                     }
                                                 }
                                             }
