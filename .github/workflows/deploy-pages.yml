@@ -36,11 +36,6 @@ jobs:
           cp app/src/main/res/font/fraunces.ttf composeApp/src/wasmJsMain/resources/fonts/fraunces.ttf
           cp app/src/main/res/font/jetbrains_mono.ttf composeApp/src/wasmJsMain/resources/fonts/jetbrains_mono.ttf
           cp app/src/main/res/font/sriracha.ttf composeApp/src/wasmJsMain/resources/fonts/sriracha.ttf
-          mkdir -p composeApp/src/commonMain/composeResources/font
-          cp app/src/main/res/font/dm_sans.ttf composeApp/src/commonMain/composeResources/font/dm_sans.ttf
-          cp app/src/main/res/font/fraunces.ttf composeApp/src/commonMain/composeResources/font/fraunces.ttf
-          cp app/src/main/res/font/jetbrains_mono.ttf composeApp/src/commonMain/composeResources/font/jetbrains_mono.ttf
-          cp app/src/main/res/font/sriracha.ttf composeApp/src/commonMain/composeResources/font/sriracha.ttf
       - run: ./gradlew :composeApp:wasmJsBrowserDistribution
       - uses: actions/upload-artifact@v4
         with:
