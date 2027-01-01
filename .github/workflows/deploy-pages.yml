@@ -28,6 +28,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Copy app icon for Web splash and favicon
+        run: cp app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png composeApp/src/wasmJsMain/resources/app-icon.png
       - run: ./gradlew :composeApp:wasmJsBrowserDistribution
       - uses: actions/upload-artifact@v4
         with:
