@@ -1920,13 +1920,7 @@ private fun StationBreakdownSection(
             }
 
             if (result.entries.isNotEmpty()) {
-                val isSingleHornStack = station.mode == CalculatorMode.STACK && (stackInfo?.hornCount ?: 0) == 1
-                val allTop = result.entries.all { it.placement == PlatePlacement.TOP }
-                val placementHeader = when {
-                    allTop -> "ON TOP BLOCK"
-                    isSingleHornStack -> "ON HORN"
-                    else -> "PER SIDE"
-                }
+                val placementHeader = if (station.mode == CalculatorMode.STACK) { "PLATES TO ADD" } else { "PER SIDE" }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1944,13 +1938,8 @@ private fun StationBreakdownSection(
                     )
                 }
                 result.entries.forEach { entry ->
-                    val detailSubtitle = when {
-                        entry.placement == PlatePlacement.TOP && !allTop ->
-                            if (readOnly) "${entry.plate.type.label} · ${entry.totalCount}× on top"
-                            else "${entry.plate.type.label} · on top"
-                        readOnly -> "${entry.plate.type.label} · ${entry.countPerUnit}×"
-                        else -> entry.plate.type.label
-                    }
+                    val displayedCount = if (station.mode == CalculatorMode.STACK) { entry.totalCount } else { entry.countPerUnit }
+                    val stepUnitDesc = if (station.mode == CalculatorMode.STACK && entry.placement == PlatePlacement.HORN) { "pair of" } else { "one" }
                     Column {
                         Row(
                             modifier = Modifier
@@ -1959,7 +1948,7 @@ private fun StationBreakdownSection(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1.35f),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1968,8 +1957,7 @@ private fun StationBreakdownSection(
                                     nativeWeight = entry.plate.weight,
                                     nativeUnit = entry.plate.unit
                                 )
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
+                                Text(
                                         text = "${fmtWeight(entry.plate.weight)} ${entry.plate.unit.wire}",
                                         style = TextStyle(
                                             fontFamily = DmSansFamily,
@@ -1981,18 +1969,8 @@ private fun StationBreakdownSection(
                                         maxLines = 1,
                                         softWrap = false
                                     )
-                                    Text(
-                                        text = detailSubtitle,
-                                        style = TextStyle(
-                                            fontFamily = DmSansFamily,
-                                            fontSize = 13.sp,
-                                            fontFeatureSettings = "tnum, lnum"
-                                        ),
-                                        color = pal.textMuted,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                               Box(modifier = Modifier.border(1.dp, pal.textMuted.copy(alpha = 0.35f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                                   Text(text = entry.plate.type.shortLabel.uppercase(), fontFamily = DmSansFamily, fontWeight = FontWeight.Medium, fontSize = 9.5.sp, letterSpacing = 0.4.sp, color = pal.textMuted, maxLines = 1, softWrap = false) }
                             }
                             val shownLb = if (station.mode == CalculatorMode.DUMBBELL) {
                                 entry.totalWeightLb / 2.0
@@ -2014,13 +1992,13 @@ private fun StationBreakdownSection(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Remove,
-                                            contentDescription = "Remove one ${fmtWeight(entry.plate.weight)} ${entry.plate.unit.wire} plate",
+                                            contentDescription = "Remove $stepUnitDesc ${fmtWeight(entry.plate.weight)} ${entry.plate.unit.wire} plate",
                                             tint = pal.textMuted,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
                                     Text(
-                                        text = "${entry.countPerUnit}",
+                                        text = "$displayedCount",
                                         fontFamily = MarkerFamily,
                                         fontWeight = FontWeight.Normal,
                                         fontSize = 15.5.sp,
@@ -2042,14 +2020,14 @@ private fun StationBreakdownSection(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Add,
-                                            contentDescription = "Add one ${fmtWeight(entry.plate.weight)} ${entry.plate.unit.wire} plate",
+                                            contentDescription = "Add $stepUnitDesc ${fmtWeight(entry.plate.weight)} ${entry.plate.unit.wire} plate",
                                             tint = pal.textMuted,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
                                 Box(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(0.65f),
                                     contentAlignment = Alignment.CenterEnd
                                 ) {
                                     Text(
@@ -2067,6 +2045,11 @@ private fun StationBreakdownSection(
                                     )
                                 }
                             } else {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "${displayedCount}×",
+                                    style = TextStyle(fontFamily = DmSansFamily, fontSize = 13.sp, fontFeatureSettings = "tnum, lnum"),
+                                    color = pal.textMuted, maxLines = 1, softWrap = false)
                                 Spacer(Modifier.width(12.dp))
                                 Text(
                                     text = "${fmtDisplay(shownLb, unit)} ${unit.wire}",

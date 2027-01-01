@@ -13,8 +13,8 @@ android {
         applicationId = "com.aistudio.clipboard.rbrray"
         minSdk = 26
         targetSdk = 36
-        versionCode = 46
-        versionName = "46.0"
+        versionCode = 47
+        versionName = "47.0"
     }
 
     signingConfigs {

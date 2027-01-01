@@ -10,6 +10,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -435,6 +440,66 @@ fun SwatchSquare(
     nativeUnit: WeightUnit,
     modifier: Modifier = Modifier
 ) {
+    if (type == PlateType.MAGNETIC) {
+        val magnetRed = Color(0xFFDC2626)
+        val magnetBlue = Color(0xFF2563EB)
+        val tipColor = Color(0xFFCBD5E1)
+        Canvas(modifier = modifier.size(14.dp)) {
+            val w = size.width
+            val h = size.height
+            val stroke = w * 0.24f
+            val leftX = w * 0.22f
+            val rightX = w * 0.78f
+            val topY = h * 0.14f
+            val arcTopY = h * 0.30f
+            val arcH = h * 0.58f
+            val arcSize = Size(rightX - leftX, arcH)
+            drawLine(
+                color = magnetRed,
+                start = Offset(leftX, topY + stroke * 0.35f),
+                end = Offset(leftX, arcTopY + arcH / 2f),
+                strokeWidth = stroke,
+                cap = StrokeCap.Butt
+            )
+            drawLine(
+                color = magnetBlue,
+                start = Offset(rightX, topY + stroke * 0.35f),
+                end = Offset(rightX, arcTopY + arcH / 2f),
+                strokeWidth = stroke,
+                cap = StrokeCap.Butt
+            )
+            drawArc(
+                color = magnetRed,
+                startAngle = 90f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(leftX, arcTopY),
+                size = arcSize,
+                style = Stroke(width = stroke, cap = StrokeCap.Butt)
+            )
+            drawArc(
+                color = magnetBlue,
+                startAngle = 0f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(leftX, arcTopY),
+                size = arcSize,
+                style = Stroke(width = stroke, cap = StrokeCap.Butt)
+            )
+            val tipH = h * 0.15f
+            drawRect(
+                color = tipColor,
+                topLeft = Offset(leftX - stroke / 2f, topY),
+                size = Size(stroke, tipH)
+            )
+            drawRect(
+                color = tipColor,
+                topLeft = Offset(rightX - stroke / 2f, topY),
+                size = Size(stroke, tipH)
+            )
+        }
+        return
+    }
     val pal = getPlateVisualPalette(type, toLb(nativeWeight, nativeUnit), nativeWeight, nativeUnit)
     val shape = if (type == PlateType.CLIPON) CircleShape else RoundedCornerShape(2.dp)
     Box(
