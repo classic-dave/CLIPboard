@@ -1,10 +1,164 @@
 <!DOCTYPE html>
-<html lang="en" style="width:100%; height:100%; margin:0; padding:0;">
+<html lang="en" style="width:100%; height:100%; margin:0; padding:0; background:#1A1713;">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLIPboard</title>
-  <script src="clipboard.js" defer></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CLIPboard</title>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #1A1713;
+        }
+        #clipboard-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 42%, #241F19 0%, #1A1713 70%);
+            color: #F4EFE6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            transition: opacity 250ms ease;
+            opacity: 1;
+        }
+        #clipboard-splash.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .splash-icon {
+            position: relative;
+            width: 56px;
+            height: 70px;
+            border: 2.5px solid #C9A96E;
+            border-radius: 10px;
+            background: rgba(201, 169, 110, 0.08);
+            margin-bottom: 22px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding-top: 8px;
+            box-sizing: border-box;
+        }
+        .splash-icon::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 12px;
+            border-radius: 6px;
+            background: #C9A96E;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+        .splash-icon span {
+            display: block;
+            width: 30px;
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(201, 169, 110, 0.72);
+        }
+        .splash-icon span:nth-child(2) {
+            width: 24px;
+            opacity: 0.75;
+        }
+        .splash-icon span:nth-child(3) {
+            width: 18px;
+            opacity: 0.5;
+        }
+        .splash-title {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #F4EFE6;
+        }
+        .splash-title strong {
+            color: #C9A96E;
+            font-weight: 800;
+        }
+        .splash-subtitle {
+            margin: 8px 0 28px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(244, 239, 230, 0.62);
+        }
+        .splash-bar {
+            position: relative;
+            width: 168px;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(201, 169, 110, 0.18);
+            overflow: hidden;
+        }
+        .splash-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -45%;
+            width: 45%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #C9A96E, transparent);
+            animation: splash-pulse 1.3s ease-in-out infinite;
+        }
+        @keyframes splash-pulse {
+            0% { left: -45%; }
+            100% { left: 100%; }
+        }
+    </style>
+    <script src="clipboard.js" defer></script>
 </head>
-<body style="width:100%; height:100%; margin:0; padding:0; overflow:hidden;"></body>
+<body style="width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#1A1713;">
+    <div id="clipboard-splash" role="status" aria-live="polite" aria-label="Loading CLIPboard">
+        <div class="splash-icon" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="splash-title"><strong>CLIP</strong>board</h1>
+        <p class="splash-subtitle">Calculate Loads, Inventory Plates</p>
+        <div class="splash-bar" aria-hidden="true"></div>
+    </div>
+    <script>
+        (function () {
+            var splash = document.getElementById("clipboard-splash");
+            if (!splash) return;
+            var dismissed = false;
+            var observer;
+            function dismissSplash() {
+                if (dismissed) return;
+                dismissed = true;
+                if (observer) observer.disconnect();
+                requestAnimationFrame(function () {
+                    splash.classList.add("fade-out");
+                    setTimeout(function () {
+                        if (splash.parentNode) splash.parentNode.removeChild(splash);
+                    }, 260);
+                });
+            }
+            function hasCanvas() {
+                return Boolean(document.querySelector("canvas"));
+            }
+            if (hasCanvas()) {
+                dismissSplash();
+                return;
+            }
+            observer = new MutationObserver(function () {
+                if (hasCanvas()) dismissSplash();
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+        })();
+    </script>
+</body>
 </html>
