@@ -1,4 +1,15 @@
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -263,7 +274,7 @@ fun main() {
                         activeView == AppView.INVENTORY -> invScrollState
                         else -> eqScrollState
                     }
-                    val rollAmount = if (!settingsOpen) pageFlipState.rollAmount else 0f
+                    val rollAmount = pageFlipState.rollAmount
 
                     CompositionLocalProvider(LocalSheetBottomClearance provides sheetBottomClearance) {
                         Box(modifier = Modifier.fillMaxSize()) {
@@ -343,7 +354,8 @@ fun main() {
                                                         }
                                                     )
                                                }, frontContent = {
-                                                    ClipboardPageFlipViewport(flipState = pageFlipState, hingeTopOffset = boardTopInset + 37.dp, maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified, outerHorizontalPadding = 0.dp, boardHorizontalPadding = 20.dp, modifier = Modifier.fillMaxWidth()) { pageView -> when (pageView) {
+                                                    Box(modifier = Modifier.fillMaxWidth()) {
+                                                        ClipboardPageFlipViewport(flipState = pageFlipState, hingeTopOffset = boardTopInset + 37.dp, maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified, outerHorizontalPadding = 0.dp, boardHorizontalPadding = 20.dp, modifier = Modifier.fillMaxWidth()) { pageView -> when (pageView) {
                                                         AppView.CALCULATOR -> CalculatorScreen(
                                                             state = state,
                                                             solved = solved,
@@ -509,8 +521,23 @@ fun main() {
                                                             },
                                                         )
                                                     }
-                                                    }
-                                                })
+}
+StationaryClipboardClip(
+rollAmountProvider = { rollAmount },
+collapseProvider = { 0f },
+clipScrollOffsetProvider = { calcScrollState.value.toFloat() },
+rollScrollOffsetProvider = {
+if (activeView == AppView.INVENTORY) invScrollState.value.toFloat()
+else eqScrollState.value.toFloat()
+},
+maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
+outerHorizontalPadding = 0.dp,
+boardHorizontalPadding = 20.dp,
+topInset = boardTopInset,
+modifier = Modifier.align(Alignment.TopCenter)
+)
+}
+})
                                             }
                                         }
                                         if (bottomContentSpacerHeight > 0.dp) {
@@ -518,20 +545,7 @@ fun main() {
                                         }
                                     }
 
-                                    StationaryClipboardClip(
-                                        rollAmountProvider = { rollAmount },
-                                        collapseProvider = { 0f },
-                                        clipScrollOffsetProvider = { calcScrollState.value.toFloat() },
-                                        rollScrollOffsetProvider = {
-                                            if (activeView == AppView.INVENTORY) invScrollState.value.toFloat()
-                                            else eqScrollState.value.toFloat()
-                                        },
-                                        maxBoardWidth = androidx.compose.ui.unit.Dp.Unspecified,
-                                        outerHorizontalPadding = 0.dp,
-                                        boardHorizontalPadding = 20.dp,
-                                        topInset = boardTopInset,
-                                        modifier = Modifier.align(Alignment.TopCenter)
-                                    )
+
                                 }
                             }
 
@@ -568,6 +582,87 @@ fun main() {
 }
 
 @Composable
+private fun BackOfClipboardClip(
+    clipWidth: Dp = 160.dp,
+    modifier: Modifier = Modifier
+) {
+    val pal = ClipboardTheme.palette
+    Canvas(
+        modifier = modifier
+            .width(clipWidth)
+            .height(34.dp)
+    ) {
+        val w = size.width
+        val plateTop = 2.dp.toPx()
+        val plateH = 26.dp.toPx()
+        val plateBottom = plateTop + plateH
+        val plateInset = 6.dp.toPx()
+        val plateW = (w - plateInset * 2f).coerceAtLeast(60.dp.toPx())
+        val corner = 6.dp.toPx()
+        val highlightAlpha = if (pal.isDark) 0.22f else 0.55f
+
+        // Soft cast shadow on the wood
+        drawRoundRect(
+            color = Color.Black.copy(alpha = if (pal.isDark) 0.44f else 0.24f),
+            topLeft = Offset(plateInset, plateTop + 2.5.dp.toPx()),
+            size = Size(plateW, plateH + 0.5.dp.toPx()),
+            cornerRadius = CornerRadius(corner, corner)
+        )
+
+        // Flat backing plate
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0.0f to pal.clipHi,
+                    0.35f to pal.clipMid,
+                    1.0f to pal.clipLo
+                ),
+                startY = plateTop,
+                endY = plateBottom
+            ),
+            topLeft = Offset(plateInset, plateTop),
+            size = Size(plateW, plateH),
+            cornerRadius = CornerRadius(corner, corner)
+        )
+        drawLine(
+            color = Color.White.copy(alpha = highlightAlpha),
+            start = Offset(plateInset + corner, plateTop + 1.dp.toPx()),
+            end = Offset(plateInset + plateW - corner, plateTop + 1.dp.toPx()),
+            strokeWidth = 0.85.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+        drawRoundRect(
+            color = pal.clipEdge,
+            topLeft = Offset(plateInset, plateTop),
+            size = Size(plateW, plateH),
+            cornerRadius = CornerRadius(corner, corner),
+            style = Stroke(width = 1.dp.toPx(), join = StrokeJoin.Round)
+        )
+
+        // Twin simple rivets
+        val midY = plateTop + plateH / 2f
+        val rivetR = 2.8.dp.toPx()
+        listOf(plateInset + 16.dp.toPx(), w - plateInset - 16.dp.toPx()).forEach { rx ->
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(pal.clipHi, pal.clipLo),
+                    center = Offset(rx - 0.6.dp.toPx(), midY - 0.6.dp.toPx()),
+                    radius = rivetR * 1.4f
+                ),
+                radius = rivetR,
+                center = Offset(rx, midY)
+            )
+            drawCircle(
+                color = pal.clipEdge,
+                radius = rivetR,
+                center = Offset(rx, midY),
+                style = Stroke(width = 0.85.dp.toPx())
+            )
+        }
+    }
+}
+
+@Composable
 private fun WebSettingsPanel(
     state: AppState,
     onBack: () -> Unit,
@@ -587,6 +682,9 @@ private fun WebSettingsPanel(
             .padding(top = 18.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            BackOfClipboardClip(clipWidth = 160.dp)
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
