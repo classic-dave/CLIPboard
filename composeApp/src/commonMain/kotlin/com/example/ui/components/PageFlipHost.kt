@@ -366,7 +366,7 @@ fun BoardFlip3DContainer(
             .fillMaxSize()
             .graphicsLayer {
                 cameraDistance = 18f * density
-                val turnLift = sin(angle * Math.PI / 180.0).toFloat()
+                val turnLift = sin(angle * kotlin.math.PI / 180.0).toFloat()
                 val scale = 1f - 0.05f * turnLift
                 scaleX = scale
                 scaleY = scale
