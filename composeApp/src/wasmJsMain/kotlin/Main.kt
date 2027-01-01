@@ -276,7 +276,7 @@ fun main() {
                                             settingsOpen = settingsOpen,
                                             editActive = editMenuOpen,
                                             isEditing = editMode,
-                                            isCompactHeight = maxHeight < 520.dp,
+                                            isCompactHeight = this@BoxWithConstraints.maxHeight < 520.dp,
                                             onSelectView = navigateToView,
                                             onClickEdit = {
                                                 if (settingsOpen) settingsOpen = false
@@ -304,7 +304,7 @@ fun main() {
                                             shape = RoundedCornerShape(22.dp),
                                             modifier = Modifier
                                                 .widthIn(max = boardMaxWidth)
-                                                .heightIn(min = maxHeight)
+                                                .heightIn(min = this@BoxWithConstraints.maxHeight)
                                         ) {
                                             CompositionLocalProvider(LocalMinSheetHeight provides minSheetHeight) {
                                                 if (settingsOpen) {
@@ -503,7 +503,6 @@ fun main() {
                                                             onUpdateStacks = { stacks ->
                                                                 state = state.copy(stacks = stacks)
                                                             },
-                                                            onOpenSettings = openSettings
                                                         )
                                                     }
                                                 }
@@ -592,12 +591,12 @@ private fun WebSettingsPanel(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    tint = pal.ink
+                    tint = pal.text
                 )
                 Spacer(modifier = Modifier.padding(start = 6.dp))
                 Text(
                     text = "Back",
-                    color = pal.ink,
+                    color = pal.text,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -605,7 +604,7 @@ private fun WebSettingsPanel(
                 text = "SETTINGS",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = pal.ink
+                color = pal.text
             )
             Spacer(modifier = Modifier.widthIn(min = 64.dp))
         }
@@ -625,7 +624,7 @@ private fun WebSettingsPanel(
                     text = "Units",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = pal.ink
+                    color = pal.text
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -638,7 +637,7 @@ private fun WebSettingsPanel(
                                 onClick = { onToggleUnit(unit) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = pal.ink,
+                                    containerColor = pal.text,
                                     contentColor = pal.surface
                                 )
                             ) {
@@ -650,7 +649,7 @@ private fun WebSettingsPanel(
                                 modifier = Modifier.weight(1f),
                                 border = BorderStroke(1.dp, pal.border)
                             ) {
-                                Text(label, color = pal.ink)
+                                Text(label, color = pal.text)
                             }
                         }
                     }
@@ -673,7 +672,7 @@ private fun WebSettingsPanel(
                     text = "Appearance",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = pal.ink
+                    color = pal.text
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -690,7 +689,7 @@ private fun WebSettingsPanel(
                                 onClick = { onChangeColorMode(mode) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = pal.ink,
+                                    containerColor = pal.text,
                                     contentColor = pal.surface
                                 )
                             ) {
@@ -702,7 +701,7 @@ private fun WebSettingsPanel(
                                 modifier = Modifier.weight(1f),
                                 border = BorderStroke(1.dp, pal.border)
                             ) {
-                                Text(label, color = pal.ink)
+                                Text(label, color = pal.text)
                             }
                         }
                     }
@@ -725,7 +724,7 @@ private fun WebSettingsPanel(
                     text = "Split Strategy",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = pal.ink
+                    color = pal.text
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -741,7 +740,7 @@ private fun WebSettingsPanel(
                                 onClick = { onChangeSplitStrategy(strategy) },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = pal.ink,
+                                    containerColor = pal.text,
                                     contentColor = pal.surface
                                 )
                             ) {
@@ -753,7 +752,7 @@ private fun WebSettingsPanel(
                                 modifier = Modifier.weight(1f),
                                 border = BorderStroke(1.dp, pal.border)
                             ) {
-                                Text(label, color = pal.ink)
+                                Text(label, color = pal.text)
                             }
                         }
                     }
@@ -776,7 +775,7 @@ private fun WebSettingsPanel(
                     text = "Data",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = pal.ink
+                    color = pal.text
                 )
                 OutlinedButton(
                     onClick = onResetDefaultInventory,
@@ -785,7 +784,7 @@ private fun WebSettingsPanel(
                 ) {
                     Text(
                         text = "Reset to Default Inventory",
-                        color = pal.ink,
+                        color = pal.text,
                         fontWeight = FontWeight.Medium
                     )
                 }
